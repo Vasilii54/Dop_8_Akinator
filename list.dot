@@ -1,0 +1,16 @@
+// Auto generated code
+digraph G{
+rankdir=TB;
+node[color="red",fontsize=14];
+edge[color="darkgreen",fontcolor="blue",fontsize=12];
+
+node_000000120D7FF998 [shape=Mrecord, color="#ccd30b", label="<parent> 0 | <data> 52 | <left> 226490960 | <right> 226490928"];
+node_000000120D7FF920 [shape=Mrecord, color = "#12bf29", label="<parent> 000000120D7FFA70 | <data> 42 | <left> 0000000000000000 | <right> 0000000000000000"];
+node_000000120D7FF918 [shape=Mrecord, color = "#12bf29", label="<parent> 000000120D7FFA70 | <data> 67 | <left> 0000000000000000 | <right> 0000000000000000"];
+node_000000120D7FF8F0 [shape=Mrecord, color = "#12bf29", label="<parent> 000000120D7FFA70 | <data> 42 | <left> 0000000000000000 | <right> 0000000000000000"];
+node_000000120D7FF8E8 [shape=Mrecord, color = "#12bf29", label="<parent> 000000120D7FFA70 | <data> 67 | <left> 0000000000000000 | <right> 0000000000000000"];
+node_000000120D7FF948:<left> -> node_000000120D7FFA50:<left>;
+node_000000120D7FF948:<right> -> node_000000120D7FFA30:<right>;
+node_000000120D7FF968:<parent> -> node_000000120D7FFA70:<parent>;
+node_000000120D7FF968:<parent> -> node_000000120D7FFA70:<parent>;
+}
