@@ -18,6 +18,10 @@ void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char
 #define HEADER_FONT_SIZE 70
 #define TITLE_FONT_SIZE 35
 
+// TODO!!!!!!!!
+// пройти по графу с помощью BFS и расположить вершины на соответсвующих им уровнях
+// для BFS НУЖНЫ ОЧЕРЕДИ ИЗ ПРЕДЫДУЩЕЙ ТАСКИ
+
 void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char* head) { 
     // главная функция для записи текущего вида графа в html файл
 

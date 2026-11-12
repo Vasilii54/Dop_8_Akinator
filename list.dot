@@ -4,14 +4,14 @@ rankdir=TB;
 node[color="red",fontsize=18];
 edge[color="darkgreen",fontcolor="blue",fontsize=12];
 
-node_0000021EFF982F90 [shape=Mrecord, color="#e71cd3", label="{<parent> parent 0  | <self> self 0000021EFF982F90 | <data> data 52 | {<left> left 0  | <right> right 0}}"];
-node_0000021EFF983050 [shape=Mrecord, color="#f1ad0f", label="{<parent> parent 0000021EFF982F90 | <self> self 0000021EFF983050 | <data> data 42 | {<left> left 0000021EFF9831A0 | <right> right 0}}"];
-node_0000021EFF983080 [shape=Mrecord, color="#46f0d1", label="{<parent> parent 0000021EFF982F90 | <self> self 0000021EFF983080 | <data> data 67 | {<left> left 0  | <right> right 0}}"];
-node_0000021EFF982F90:<left> -> node_0000021EFF983050[color="#e8930b",style="bold",arrowhead="vee"];
-node_0000021EFF982F90:<right> -> node_0000021EFF983080[color="#07e7e7",style="bold",arrowhead="vee"];
-node_0000021EFF9831A0 [shape=Mrecord, color="#46f0d1", label="{<parent> parent 0000021EFF983050 | <self> self 0000021EFF9831A0 | <data> data 34 | {<left> left 0  | <right> right 0}}"];
-node_0000021EFF983050:<parent> -> node_0000021EFF982F90[color="#da19c1", style="dashed", arrowhead="vee"];
-node_0000021EFF983050:<left> -> node_0000021EFF9831A0[color="#e8930b",style="bold",arrowhead="vee"];
-node_0000021EFF9831A0:<parent> -> node_0000021EFF983050[color="#da19c1", style="dashed", arrowhead="vee"];
-node_0000021EFF983080:<parent> -> node_0000021EFF982F90[color="#da19c1", style="dashed", arrowhead="vee"];
+node_000001E74E2032C0 [shape=Mrecord, color="#e71cd3", label="{<parent> parent 0  | <self> self 000001E74E2032C0 | <data> data 52 | {<left> left 0  | <right> right 0}}"];
+node_000001E74E203350 [shape=Mrecord, color="#f1ad0f", label="{<parent> parent 000001E74E2032C0 | <self> self 000001E74E203350 | <data> data 42 | {<left> left 000001E74E202FC0 | <right> right 0}}"];
+node_000001E74E203500 [shape=Mrecord, color="#46f0d1", label="{<parent> parent 000001E74E2032C0 | <self> self 000001E74E203500 | <data> data 67 | {<left> left 0  | <right> right 0}}"];
+node_000001E74E2032C0:<left> -> node_000001E74E203350[color="#e8930b",style="bold",arrowhead="vee"];
+node_000001E74E2032C0:<right> -> node_000001E74E203500[color="#07e7e7",style="bold",arrowhead="vee"];
+node_000001E74E202FC0 [shape=Mrecord, color="#46f0d1", label="{<parent> parent 000001E74E203350 | <self> self 000001E74E202FC0 | <data> data 34 | {<left> left 0  | <right> right 0}}"];
+node_000001E74E203350:<parent> -> node_000001E74E2032C0[color="#da19c1", style="dashed", arrowhead="vee"];
+node_000001E74E203350:<left> -> node_000001E74E202FC0[color="#e8930b",style="bold",arrowhead="vee"];
+node_000001E74E202FC0:<parent> -> node_000001E74E203350[color="#da19c1", style="dashed", arrowhead="vee"];
+node_000001E74E203500:<parent> -> node_000001E74E2032C0[color="#da19c1", style="dashed", arrowhead="vee"];
 }
