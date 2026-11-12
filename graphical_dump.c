@@ -8,6 +8,7 @@ void write_tree(FILE* list, struct tree_node_t* data);
 void write_node(FILE* list, struct tree_node_t* data);
 void write_sons(FILE* list, struct tree_node_t* data);
 void write_node_first(FILE* list, struct tree_node_t* data);
+void print_node_in_file(FILE* list, struct tree_node_t* data);
 
 char* get_time();
 void make_folder(char* ts);
@@ -17,7 +18,9 @@ void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char
 #define HEADER_FONT_SIZE 70
 #define TITLE_FONT_SIZE 35
 
-void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char* head) {
+void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char* head) { 
+    // главная функция для записи текущего вида графа в html файл
+
     static int counter = 0;
     counter++;
 
@@ -49,7 +52,7 @@ void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char
     return;
 }
 
-void write_tree(FILE* list, struct tree_node_t* root) {
+void write_tree(FILE* list, struct tree_node_t* root) { // рекурсивная функция для записи дерева в файл
     // рекурсивные вызовы
     if(root) {
         write_node(list, root);
@@ -59,59 +62,49 @@ void write_tree(FILE* list, struct tree_node_t* root) {
     return;
 }
 
-void write_node_first(FILE* list, struct tree_node_t* data) {
-    fprintf(list, "// Auto generated code\n"); // запись параметров графа в файл
-    fprintf(list, "digraph G{\n");  
-
-    // fprintf(list, "size=\"6.7,15\";\n"); // позволяет задать ширину картинке. Может быть полезно для печати, но урезает качество
+void write_node_first(FILE* list, struct tree_node_t* data) { // начальная функция для записи корня и параметров графа
     
-    fprintf(list, "rankdir=TB;\n"); // задаёт ориенацию графа сверху вних, LR - слева направо
-    fprintf(list, "node[color=\"red\",fontsize=14];\n"); // задаёт вид вершин по умолчанию
-    fprintf(list, "edge[color=\"darkgreen\",fontcolor=\"blue\",fontsize=12];\n\n"); // задаёт вид рёбер по умолчанию
+    fprintf(list, "// Auto generated code\ndigraph G{\n" // запись параметров графа в файл
+    // "size=\"6.7,15\";\n"                              // позволяет задать ширину картинке. Может быть полезно для печати, но урезает качество
+    "rankdir=TB;\n"                                      // задаёт ориенацию графа сверху вних, LR - слева направо
+    "node[color=\"red\",fontsize=18];\n"                 // задаёт вид вершин по умолчанию, будет работать если вершина проскочит все if
+    "edge[color=\"darkgreen\",fontcolor=\"blue\",fontsize=12];\n\n"); // задаёт вид рёбер по умолчанию, если ребро проскочит все if
     
-    // нулевая вершина особенная, служебная. Покрасим её иначе:
-    fprintf(list, "node_%p [shape=Mrecord, color=\"#ccd30b\", label=\"<parent> parent %p | <self> self %p | <data> data %d | <left> left %p | <right> right %p\"];\n", data -> self, data -> parent, data -> self, data -> data, data -> left, data -> right);
- 
-    // write_sons(list, data);
+    print_node_in_file(list, data);
 
     write_node(list, data);
 }
 
-void write_sons(FILE* list, struct tree_node_t* data) {
-    // static int counter_of_node = 1;
-    // counter_of_node++; // первая вершина уже нарисована
-    char color[8] = "#12bf29";
-
-    if(data -> left) {
-        struct tree_node_t* left = data -> left; 
-        fprintf(list, "node_%p [shape=Mrecord, color = \"%s\", label=\"<parent> parent %p | <self> self %p | <data> data %d | <left> left %p | <right> right %p\"];\n", left -> self, color, left -> parent, left -> self, left -> data, left -> left, left -> right);
-    }
-    
-    if(data -> right) {
-        struct tree_node_t* right = data -> right;
-        fprintf(list, "node_%p [shape=Mrecord, color = \"%s\", label=\"<parent> parent %p | <self> self %p | <data> data %d | <left> left %p | <right> right %p\"];\n", right -> self, color, right -> parent, right -> self, right -> data, right -> left, right -> right);
-    }
-}
-
-void write_node(FILE* list, struct tree_node_t* data) { // ПЕРЕДЕЛАТЬ ДЛЯ ДЕРЕВА
-    
+void write_node(FILE* list, struct tree_node_t* data) { // запись связей между вершинами
     write_sons(list, data);
     // смотри функцию write_list в папке со списком для референсов. TODO: уровни дерева, и проч. и проч.
 
-    if(data -> parent) fprintf(list, "node_%p:<parent> -> node_%p:<self>;\n", data -> self, data -> parent -> self); // data -> self
+    if(data -> parent) fprintf(list, "node_%p:<parent> -> node_%p[color=\"#da19c1\", style=\"dashed\", arrowhead=\"vee\"];\n", data -> self, data -> parent -> self); // data -> self
 
-    if(data -> left) fprintf(list, "node_%p:<left> -> node_%p:<self>;\n", data -> self, data -> left -> self);
+    if(data -> left)   fprintf(list, "node_%p:<left> -> node_%p[color=\"#e8930b\",style=\"bold\",arrowhead=\"vee\"];\n",   data -> self, data -> left -> self);
 
-    if(data -> right) fprintf(list, "node_%p:<right> -> node_%p:<self>;\n", data -> self, data -> right -> self);
-
-
-    // if(data -> parent) fprintf(list, "node_%p -> node_%p;\n", &data, data -> parent); // data -> self
-    // if(data -> left) fprintf(list, "node_%p -> node_%p;\n", &data, data -> left);
-    // if(data -> right) fprintf(list, "node_%p -> node_%p;\n", &data, data -> right);
-    
-    
+    if(data -> right)  fprintf(list, "node_%p:<right> -> node_%p[color=\"#07e7e7\",style=\"bold\",arrowhead=\"vee\"];\n",  data -> self, data -> right -> self);
+  
     return;
 }
+
+void write_sons(FILE* list, struct tree_node_t* data) { // запись вершин - сыновей
+    if(data -> left) print_node_in_file(list, data ->left);
+    if(data -> right) print_node_in_file(list, data -> right);
+}
+
+void print_node_in_file(FILE* list, struct tree_node_t* data) { // непосредственная запись вершины в файл
+    // fillcolor = \"#71c76989\", style = \"filled\", 
+    if     (!data -> parent) fprintf(list, "node_%p [shape=Mrecord, color=\"%s\", label=\"{<parent> parent 0  | <self> self %p | <data> data %d | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#e71cd3", data -> self, data -> data);
+    else if(!data -> left && 
+            !data -> right)  fprintf(list, "node_%p [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %p | <self> self %p | <data> data %d | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#46f0d1", data -> parent, data -> self, data -> data);
+    else if(!data -> left)   fprintf(list, "node_%p [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %p | <self> self %p | <data> data %d | {<left> left 0  | <right> right %p}}\"];\n", data -> self, "#0ff169", data -> parent, data -> self, data -> data, data -> right);
+    else if(!data -> right)  fprintf(list, "node_%p [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %p | <self> self %p | <data> data %d | {<left> left %p | <right> right 0}}\"];\n", data -> self, "#f1ad0f", data -> parent, data -> self, data -> data, data -> left);
+    else                     fprintf(list, "node_%p [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %p | <self> self %p | <data> data %d | {<left> left %p | <right> right %p}}\"];\n", data -> self, "#12bf29", data -> parent, data -> self, data -> data, data -> left, data -> right);
+    return;
+}
+
+// НИЖЕ - ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ СОЗДАНИЯ ФАЙЛА ПО ПРАВИЛЬНОМУ ПУТИ, ЗАВИСЯЩЕМУ ОТ ВРЕМЕНИ
 
 char* get_time() {
     time_t t = time(NULL);
@@ -137,7 +130,6 @@ FILE* get_dump_file(char* ts) {
     assert(relative_path != NULL);
     sprintf(relative_path, "./Dumps/Dump_%s/Dump_%s.html", ts, ts);
     FILE* Dump_file = fopen(relative_path, "w");
-    
 
     // fprintf(Dump_file, "<pre>\nГРАФИЧЕСКИЙ ДАМП ДВУСВЯЗНОГО СПИСКА\n");
     fprintf(Dump_file, "<pre>\n<p style=\"font-size: %dpx;\">ГРАФИЧЕСКИЙ ДАМП ДЕРЕВА</p>\n", HEADER_FONT_SIZE);

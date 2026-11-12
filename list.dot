@@ -1,17 +1,17 @@
 // Auto generated code
 digraph G{
 rankdir=TB;
-node[color="red",fontsize=14];
+node[color="red",fontsize=18];
 edge[color="darkgreen",fontcolor="blue",fontsize=12];
 
-node_0000025EB1632BB0 [shape=Mrecord, color="#ccd30b", label="<parent> parent 0000000000000000 | <self> self 0000025EB1632BB0 | <data> data 52 | <left> left 0000025EB1632A30 | <right> right 0000025EB1632BE0"];
-node_0000025EB1632A30 [shape=Mrecord, color = "#12bf29", label="<parent> parent 0000025EB1632BB0 | <self> self 0000025EB1632A30 | <data> data 42 | <left> left 0000025EB1632FD0 | <right> right 0000000000000000"];
-node_0000025EB1632BE0 [shape=Mrecord, color = "#12bf29", label="<parent> parent 0000025EB1632BB0 | <self> self 0000025EB1632BE0 | <data> data 67 | <left> left 0000000000000000 | <right> right 0000000000000000"];
-node_0000025EB1632BB0:<left> -> node_0000025EB1632A30:<self>;
-node_0000025EB1632BB0:<right> -> node_0000025EB1632BE0:<self>;
-node_0000025EB1632FD0 [shape=Mrecord, color = "#12bf29", label="<parent> parent 0000025EB1632A30 | <self> self 0000025EB1632FD0 | <data> data 34 | <left> left 0000000000000000 | <right> right 0000000000000000"];
-node_0000025EB1632A30:<parent> -> node_0000025EB1632BB0:<self>;
-node_0000025EB1632A30:<left> -> node_0000025EB1632FD0:<self>;
-node_0000025EB1632FD0:<parent> -> node_0000025EB1632A30:<self>;
-node_0000025EB1632BE0:<parent> -> node_0000025EB1632BB0:<self>;
+node_0000021EFF982F90 [shape=Mrecord, color="#e71cd3", label="{<parent> parent 0  | <self> self 0000021EFF982F90 | <data> data 52 | {<left> left 0  | <right> right 0}}"];
+node_0000021EFF983050 [shape=Mrecord, color="#f1ad0f", label="{<parent> parent 0000021EFF982F90 | <self> self 0000021EFF983050 | <data> data 42 | {<left> left 0000021EFF9831A0 | <right> right 0}}"];
+node_0000021EFF983080 [shape=Mrecord, color="#46f0d1", label="{<parent> parent 0000021EFF982F90 | <self> self 0000021EFF983080 | <data> data 67 | {<left> left 0  | <right> right 0}}"];
+node_0000021EFF982F90:<left> -> node_0000021EFF983050[color="#e8930b",style="bold",arrowhead="vee"];
+node_0000021EFF982F90:<right> -> node_0000021EFF983080[color="#07e7e7",style="bold",arrowhead="vee"];
+node_0000021EFF9831A0 [shape=Mrecord, color="#46f0d1", label="{<parent> parent 0000021EFF983050 | <self> self 0000021EFF9831A0 | <data> data 34 | {<left> left 0  | <right> right 0}}"];
+node_0000021EFF983050:<parent> -> node_0000021EFF982F90[color="#da19c1", style="dashed", arrowhead="vee"];
+node_0000021EFF983050:<left> -> node_0000021EFF9831A0[color="#e8930b",style="bold",arrowhead="vee"];
+node_0000021EFF9831A0:<parent> -> node_0000021EFF983050[color="#da19c1", style="dashed", arrowhead="vee"];
+node_0000021EFF983080:<parent> -> node_0000021EFF982F90[color="#da19c1", style="dashed", arrowhead="vee"];
 }

@@ -28,7 +28,7 @@ int main() {
     parent -> data = 52;
     parent -> self = parent;
 
-    add_picture(ts, parent, Dump_file, "First");
+    add_picture(ts, parent, Dump_file, "Родитель");
 
     // printf("Parent after adding picture "); print_node(parent);
 
@@ -49,7 +49,7 @@ int main() {
     // printf("left before adding "); print_node(left);
     // printf("Right before adding "); print_node(right);
     
-    add_picture(ts, parent, Dump_file, "Prikleil");
+    add_picture(ts, parent, Dump_file, "Приклеил");
 
     // printf("left after adding "); print_node(left);
     // printf("Right after adding "); print_node(right);
@@ -62,7 +62,7 @@ int main() {
 
     leftleft -> parent = left;
     
-    add_picture(ts, parent, Dump_file, "Prikleil twice");
+    add_picture(ts, parent, Dump_file, "Приклеил ещё");
 
     free(parent);
     free(left);
