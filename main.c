@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <stdint.h>
 #include <assert.h>
-#include <string.h>
-#include <time.h>
 
 typedef int MY_TYPE;
 
@@ -12,6 +12,7 @@ typedef int MY_TYPE;
 #define RIGHT_NODE 1
 
 #define LEN_TREE 30
+#define MX_READ 5000
 
 struct tree_node_t {
     MY_TYPE data;
@@ -26,6 +27,10 @@ struct tree_node_t {
 void end(struct tree_node_t* parent, char* ts, FILE* Dump_file);
 void print_node(struct tree_node_t* node);
 void free_tree(struct tree_node_t* node);
+
+ssize_t get_file_size(const char *path);
+int get_num_of_nodes(const char *path, FILE* output);
+int read_tree_pre(int start, int size, char* buffer, const char *path, struct tree_node_t* tree, FILE* output_pre, struct tree_node_t* parent, int side);
 
 struct tree_node_t* init_root(MY_TYPE data);
 struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side); // side == 2 is root, side == 0 is left son, side == 1 is right son
@@ -52,13 +57,27 @@ int main() {
     write_tree_in_file_pre(parent, output_pre);
     fclose(output_pre);
 
-    FILE* output_post = fopen("./tree1_post.txt", "w");
-    write_tree_in_file_post(parent, output_post);
-    fclose(output_post);
+    // FILE* output_post = fopen("./tree1_post.txt", "w");
+    // write_tree_in_file_post(parent, output_post);
+    // fclose(output_post);
 
-    FILE* output = fopen("./tree1.txt", "w");
-    write_tree_in_file(parent, output);
-    fclose(output);
+    // FILE* output = fopen("./tree1.txt", "w");
+    // write_tree_in_file(parent, output);
+    // fclose(output);
+
+    output_pre = fopen("tree1_pre.txt", "r");
+    struct tree_node_t* tree1 = (struct tree_node_t*)calloc(get_num_of_nodes("tree1_pre.txt", output_pre), sizeof(struct tree_node_t*));
+    // printf("num of nodes is %d\n", get_num_of_nodes("tree1_pre.txt", output_pre));
+    int size = get_file_size("tree1_pre.txt");
+    // printf("size of file is: %d\n", size);
+    char* buffer = (char*)calloc(size+1, sizeof(char));
+    assert(buffer != NULL);
+
+    fgets(buffer, MX_READ, output_pre);
+
+    read_tree_pre(0, size, buffer, "tree1_pre.txt", tree1, output_pre, NULL, ROOT_NODE);
+    fclose(output_pre);
+    add_picture(ts, tree1, Dump_file, "Прочитал из файла: Ж");
 
     struct tree_node_t* tree[LEN_TREE] = {};
     tree[0] = init_node(NULL, 1, ROOT_NODE);
@@ -68,17 +87,54 @@ int main() {
         // add_picture(ts, tree[0], Dump_file, "");
     }
 
-    FILE* output2_pre = fopen("./tree2_pre.txt", "w");
-    write_tree_in_file_pre(tree[0], output2_pre);
-    fclose(output2_pre);
+    // FILE* output2_pre = fopen("./tree2_pre.txt", "w");
+    // write_tree_in_file_pre(tree[0], output2_pre);
+    // fclose(output2_pre);
 
-    FILE* output2 = fopen("./tree2.txt", "w");
-    write_tree_in_file(tree[0], output2);
-    fclose(output2);
+    // FILE* output2 = fopen("./tree2.txt", "w");
+    // write_tree_in_file(tree[0], output2);
+    // fclose(output2);
 
     free_tree(tree[0]);
     end(parent, ts, Dump_file); 
     return 0;
+}
+
+int read_tree_pre(int start, int size, char* buffer, const char *path, struct tree_node_t* tree, FILE* output_pre, struct tree_node_t* parent, int side) {
+
+    for(int i = start; i < size; ++i) {
+        if(buffer[i] == '(') {
+            int data = 0;
+            sscanf((buffer+i+1), "%d", &data);
+            tree = init_node(parent, data, side);
+            tree++;
+            int st2 = read_tree_pre(i + 1, size, buffer, path, tree, output_pre, tree - 1, LEFT_NODE);
+            read_tree_pre(st2 + 1, size, buffer, path, tree, output_pre, tree - 2, RIGHT_NODE);
+        }
+        if(buffer[i] == ')') {
+            return i;
+        }
+    }
+    return 0;
+}
+
+int get_num_of_nodes(const char *path, FILE* output) {
+    int size = get_file_size(path);
+    // printf("size of file is: %d\n", size);
+    char* buffer = (char*)calloc(size+1, sizeof(char));
+    assert(buffer != NULL);
+
+    fgets(buffer, MX_READ, output);
+    // buffer[m] = '\0'; // ?!
+    // printf("buffer is: %s\n", buffer);
+
+    int cnt = 0;
+    for(int i = 0; i < size+1; ++i) {
+        if(buffer[i] == ')') cnt++;
+    }
+    free(buffer);
+    // printf("cnt is: %d\n", cnt);
+    return cnt;
 }
 
 void write_tree_in_file(struct tree_node_t* parent, FILE* output) {
@@ -144,4 +200,15 @@ void free_tree(struct tree_node_t* node) {
 void print_node(struct tree_node_t* node) {
     printf("Node: self %p, parent %p, data %d, left %p, right %p\n\n", node, node -> parent, node -> data, node -> left, node -> right);
     return;
+}
+
+ssize_t get_file_size(const char *path) {
+    struct stat st;
+    if(stat(path, &st) == -1) { // возвращает -1 если файл не найден
+        printf("file by path: %s didnt found\n", path);
+        perror("stat"); // выводит сообщение
+        return -1;
+    }
+
+    return (ssize_t)st.st_size; // приведение типа тк по умолчанию тип off_t
 }

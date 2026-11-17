@@ -4,14 +4,5 @@ rankdir=TB;
 node[color="red",fontsize=18];
 edge[color="darkgreen",fontcolor="blue",fontsize=12];
 
-node_ef63f9d0 [shape=Mrecord, color="#e71cd3", label="{<parent> parent 0  | <self> self ef63f9d0 | <data> data 52 | {<left> left 0  | <right> right 0}}"];
-node_ef647810 [shape=Mrecord, color="#f1ad0f", label="{<parent> parent ef63f9d0 | <self> self ef647810 | <data> data 42 | {<left> left ef647990 | <right> right 0}}"];
-node_ef647a20 [shape=Mrecord, color="#46f0d1", label="{<parent> parent ef63f9d0 | <self> self ef647a20 | <data> data 67 | {<left> left 0  | <right> right 0}}"];
-node_ef63f9d0:<left> -> node_ef647810[color="#e8930b",style="bold",arrowhead="vee"];
-node_ef63f9d0:<right> -> node_ef647a20[color="#07e7e7",style="bold",arrowhead="vee"];
-node_ef647990 [shape=Mrecord, color="#46f0d1", label="{<parent> parent ef647810 | <self> self ef647990 | <data> data 34 | {<left> left 0  | <right> right 0}}"];
-node_ef647810:<parent> -> node_ef63f9d0[color="#da19c1", style="dashed", arrowhead="vee"];
-node_ef647810:<left> -> node_ef647990[color="#e8930b",style="bold",arrowhead="vee"];
-node_ef647990:<parent> -> node_ef647810[color="#da19c1", style="dashed", arrowhead="vee"];
-node_ef647a20:<parent> -> node_ef63f9d0[color="#da19c1", style="dashed", arrowhead="vee"];
+node_0 [shape=Mrecord, color="#e71cd3", label="{<parent> parent 0  | <self> self 0 | <data> data 0 | {<left> left 0  | <right> right 0}}"];
 }
