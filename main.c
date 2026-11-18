@@ -14,6 +14,8 @@ typedef int MY_TYPE;
 #define LEN_TREE 30
 #define MX_READ 5000
 
+#define ANCHOR printf("This is line %d\n", __LINE__);
+
 struct tree_node_t {
     MY_TYPE data;
     struct tree_node_t* self;
@@ -30,7 +32,10 @@ void free_tree(struct tree_node_t* node);
 
 ssize_t get_file_size(const char *path);
 int get_num_of_nodes(const char *path, FILE* output);
-int read_tree_pre(int start, int size, char* buffer, const char *path, struct tree_node_t* tree, FILE* output_pre, struct tree_node_t* parent, int side);
+// int read_tree_pre(int start, int size, char* buffer, const char *path, struct tree_node_t* tree, FILE* output_pre, struct tree_node_t* parent, int side);
+int read_tree_pre(const char* buffer, int* pos,
+                  struct tree_node_t** arr, int* idx,
+                  struct tree_node_t* parent, int side);
 
 struct tree_node_t* init_root(MY_TYPE data);
 struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side); // side == 2 is root, side == 0 is left son, side == 1 is right son
@@ -66,7 +71,11 @@ int main() {
     // fclose(output);
 
     output_pre = fopen("tree1_pre.txt", "r");
-    struct tree_node_t* tree1 = (struct tree_node_t*)calloc(get_num_of_nodes("tree1_pre.txt", output_pre), sizeof(struct tree_node_t*));
+    int num_of_nodes = get_num_of_nodes("tree1_pre.txt", output_pre);
+    struct tree_node_t** tree1 = (struct tree_node_t**)calloc(num_of_nodes, sizeof(struct tree_node_t*));
+    for(int i = 0; i < num_of_nodes; ++i) {
+        tree1[i] = (struct tree_node_t*)calloc(1, sizeof(struct tree_node_t));
+    }
     // printf("num of nodes is %d\n", get_num_of_nodes("tree1_pre.txt", output_pre));
     int size = get_file_size("tree1_pre.txt");
     // printf("size of file is: %d\n", size);
@@ -75,9 +84,18 @@ int main() {
 
     fgets(buffer, MX_READ, output_pre);
 
-    read_tree_pre(0, size, buffer, "tree1_pre.txt", tree1, output_pre, NULL, ROOT_NODE);
+    ANCHOR
+    // read_tree_pre(0, size, buffer, "tree1_pre.txt", tree1, output_pre, NULL, ROOT_NODE);
+    int pos = 0;
+    int idx = 0;
+    read_tree_pre(buffer, &pos,
+                  tree1, &idx,
+                  NULL, ROOT_NODE);
+    
+    ANCHOR
     fclose(output_pre);
-    add_picture(ts, tree1, Dump_file, "Прочитал из файла: Ж");
+    add_picture(ts, tree1[0], Dump_file, "Прочитал из файла: Ж");
+    
 
     struct tree_node_t* tree[LEN_TREE] = {};
     tree[0] = init_node(NULL, 1, ROOT_NODE);
@@ -100,6 +118,47 @@ int main() {
     return 0;
 }
 
+int read_tree_pre(const char* buffer, int* pos,
+                  struct tree_node_t** arr, int* idx,
+                  struct tree_node_t* parent, int side) {
+
+    if (buffer[*pos] != '(') return -1;   // ожидаем '('
+    (*pos)++;                              // пропускаем '('
+
+    /* --- читаем число (с учётом знака) --- */
+    int data = 0, neg = 0;
+    if (buffer[*pos] == '-') { neg = 1; (*pos)++; }
+    if (buffer[*pos] < '0' || buffer[*pos] > '9') return -1;
+    while (buffer[*pos] >= '0' && buffer[*pos] <= '9') {
+        data = data * 10 + (buffer[*pos] - '0');
+        (*pos)++;
+    }
+    if (neg) data = -data;
+
+    /* --- создаём узел и кладём в массив --- */
+    struct tree_node_t* node = init_node(parent, data, side);
+    if (!node) return -1;
+    arr[(*idx)++] = node;
+
+    /* --- левый потомок, если он есть --- */
+    if (buffer[*pos] == '(') {
+        if (read_tree_pre(buffer, pos, arr, idx, node, LEFT_NODE) < 0)
+            return -1;
+    }
+
+    /* --- правый потомок, если он есть --- */
+    if (buffer[*pos] == '(') {
+        if (read_tree_pre(buffer, pos, arr, idx, node, RIGHT_NODE) < 0)
+            return -1;
+    }
+
+    /* --- закрывающая скобка --- */
+    if (buffer[*pos] != ')') return -1;
+    (*pos)++;
+    return 0;
+}
+
+/*
 int read_tree_pre(int start, int size, char* buffer, const char *path, struct tree_node_t* tree, FILE* output_pre, struct tree_node_t* parent, int side) {
 
     for(int i = start; i < size; ++i) {
@@ -116,7 +175,7 @@ int read_tree_pre(int start, int size, char* buffer, const char *path, struct tr
         }
     }
     return 0;
-}
+}*/
 
 int get_num_of_nodes(const char *path, FILE* output) {
     int size = get_file_size(path);
