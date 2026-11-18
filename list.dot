@@ -4,5 +4,14 @@ rankdir=TB;
 node[color="red",fontsize=18];
 edge[color="darkgreen",fontcolor="blue",fontsize=12];
 
-node_0 [shape=Mrecord, color="#e71cd3", label="{<parent> parent 0  | <self> self 0 | <data> data 0 | {<left> left 0  | <right> right 0}}"];
+node_857073f0 [shape=Mrecord, color="#e71cd3", label="{<parent> parent 0  | <self> self 857073f0 | <data> data 52 | {<left> left 0  | <right> right 0}}"];
+node_85707960 [shape=Mrecord, color="#f1ad0f", label="{<parent> parent 857073f0 | <self> self 85707960 | <data> data 42 | {<left> left 857078d0 | <right> right 0}}"];
+node_85707b70 [shape=Mrecord, color="#46f0d1", label="{<parent> parent 857073f0 | <self> self 85707b70 | <data> data 67 | {<left> left 0  | <right> right 0}}"];
+node_857073f0:<left> -> node_85707960[color="#e8930b",style="bold",arrowhead="vee"];
+node_857073f0:<right> -> node_85707b70[color="#07e7e7",style="bold",arrowhead="vee"];
+node_857078d0 [shape=Mrecord, color="#46f0d1", label="{<parent> parent 85707960 | <self> self 857078d0 | <data> data 34 | {<left> left 0  | <right> right 0}}"];
+node_85707960:<parent> -> node_857073f0[color="#da19c1", style="dashed", arrowhead="vee"];
+node_85707960:<left> -> node_857078d0[color="#e8930b",style="bold",arrowhead="vee"];
+node_857078d0:<parent> -> node_85707960[color="#da19c1", style="dashed", arrowhead="vee"];
+node_85707b70:<parent> -> node_857073f0[color="#da19c1", style="dashed", arrowhead="vee"];
 }
