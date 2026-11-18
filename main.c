@@ -118,14 +118,58 @@ int main() {
         // add_picture(ts, tree[0], Dump_file, "");
     }
 
-    // FILE* output2_pre = fopen("./tree2_pre.txt", "w");
-    // write_tree_in_file_pre(tree[0], output2_pre);
-    // fclose(output2_pre);
+    FILE* output2_pre = fopen("./tree2_pre.txt", "w");
+    write_tree_in_file_pre(tree[0], output2_pre);
+    fclose(output2_pre);
+
+    // Теперь попробуем считать это дерево !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+    FILE* output_pre2 = fopen("tree2_pre.txt", "r");
+    // без get_num_of_nodes тк читает весь файл и позиция оказывается в конце файла
+    // int num_of_nodes = get_num_of_nodes("tree1_pre.txt", output_pre);
+
+    int size2 = get_file_size("tree2_pre.txt");
+    char* buffer2 = (char*)calloc(size2 + 1, sizeof(char));
+    assert(buffer2);
+    fread(buffer2, 1, size2, output_pre2);
+    buffer2[size2] = '\0';
+    fclose(output_pre2);
+
+    // считаем количество узлов по (
+    int num_of_nodes2 = 0;
+    for (int i = 0; i < size2; ++i)
+        if (buffer2[i] == '(') num_of_nodes2++;
+
+
+    struct tree_node_t** tree2 = (struct tree_node_t**)calloc(num_of_nodes2, sizeof(struct tree_node_t*));
+    // for(int i = 0; i < num_of_nodes; ++i) { // функция чтения из файла сама создаёт в памяти место под node
+    //     tree1[i] = (struct tree_node_t*)calloc(1, sizeof(struct tree_node_t));
+    // }
+
+    // printf("num of nodes is %d\n", get_num_of_nodes("tree1_pre.txt", output_pre));
+
+    // printf("size of file is: %d\n", size);
+    // ANCHOR
+    // read_tree_pre(0, size, buffer, "tree1_pre.txt", tree1, output_pre, NULL, ROOT_NODE);
+    int pos2 = 0;
+    int idx2 = 0;
+    if( read_tree_pre(buffer2, &pos2,
+                  tree2, &idx2,
+                  NULL, ROOT_NODE) < 0) printf("some error\n");
+    
+    free(buffer2);
+
+    // ANCHOR
+    fclose(output_pre2);
+    add_picture(ts, tree2[0], Dump_file, "Прочитал из файла ВО ВТОРОЙ РАЗ: Ж");
+    
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
     // FILE* output2 = fopen("./tree2.txt", "w");
     // write_tree_in_file(tree[0], output2);
     // fclose(output2);
     free_tree(tree1[0]);
+    free_tree(tree2[0]);
     free_tree(tree[0]);
     end(parent, ts, Dump_file); 
     return 0;
