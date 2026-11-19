@@ -67,7 +67,7 @@ int main() {
 
     return 0;
 }
-
+// (Eto zhivotnoe?(Poltorashka)(Kakoy-to chelovek))
 void game(const char* path) {
     char* ts = get_time();
     FILE* Dump_file = get_dump_file(ts);
@@ -80,11 +80,14 @@ void game(const char* path) {
 
     play(data);
 
+    write_tree_into_file(path, data, PREFIX_NOTATION);
+
     end(ts, Dump_file, data);
     return;
 }
 
 void play(struct tree_node_t* root) {
+    
     return;
 }
 
@@ -99,7 +102,7 @@ struct tree_node_t* get_tree_from_file(const char* path, int mode) {
     buffer[size] = '\0';
     fclose(input_pre);
 
-    int num_of_nodes = get_num_of_nodes(buffer, size);
+    // int num_of_nodes = get_num_of_nodes(buffer, size);
 
     // struct tree_node_t** tree = (struct tree_node_t**)calloc(num_of_nodes, sizeof(struct tree_node_t*));
     // assert(tree);
@@ -208,14 +211,14 @@ void write_tree_into_file(const char* path, struct tree_node_t* parent, int mode
 void write_tree_in_file(struct tree_node_t* parent, FILE* output) {
     fprintf(output, "(", parent -> data);
     if(parent ->  left) write_tree_in_file(parent ->  left, output);
-    fprintf(output, "%d", parent -> data);
+    fprintf(output, "%s", parent -> data);
     if(parent -> right) write_tree_in_file(parent -> right, output);
     fprintf(output, ")");
     return;
 }
 
 void write_tree_in_file_pre(struct tree_node_t* parent, FILE* output) {
-    fprintf(output, "(%d", parent -> data);
+    fprintf(output, "(%s", parent -> data);
     if(parent ->  left) write_tree_in_file_pre(parent ->  left, output);
     if(parent -> right) write_tree_in_file_pre(parent -> right, output);
     fprintf(output, ")");
@@ -226,7 +229,7 @@ void write_tree_in_file_post(struct tree_node_t* parent, FILE* output) {
     fprintf(output, "(");
     if(parent ->  left) write_tree_in_file_post(parent ->  left, output);
     if(parent -> right) write_tree_in_file_post(parent -> right, output);
-    fprintf(output, "%d)", parent -> data);
+    fprintf(output, "%s)", parent -> data);
     return;
 }
 
