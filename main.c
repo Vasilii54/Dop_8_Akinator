@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <stdint.h>
 #include <assert.h>
+#include <stdarg.h>
 
 typedef int MY_TYPE;
 
@@ -31,14 +32,14 @@ struct tree_node_t {
 
 #include "graphical_dump.c"
 
-void end(struct tree_node_t* parent, char* ts, FILE* Dump_file);
+void end(char* ts, FILE* Dump_file, ...);
 void print_node(struct tree_node_t* node);
 void free_tree(struct tree_node_t* node);
 
 ssize_t get_file_size(const char *path);
 
 struct tree_node_t* init_root(MY_TYPE data);
-struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side); // side == 2 is root, side == 0 is left son, side == 1 is right son
+struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side); // side записаны в enum
 
 void write_tree_into_file(const char* path, struct tree_node_t* parent, int mode);
 
@@ -86,10 +87,7 @@ int main() {
 
     // struct tree2**
 
-    free_tree(tree1[0]);
-    // free_tree(tree2);
-    free_tree(tree[0]);
-    end(parent, ts, Dump_file); 
+    end(ts, Dump_file, parent, tree[0], tree1[0]); 
     return 0;
 }
 
@@ -116,7 +114,7 @@ struct tree_node_t** get_tree_from_file(const char* path, int mode) {
     switch(mode) {
         case PREFIX_NOTATION:  flag = read_tree_pre (buffer, &pos, tree, &idx, NULL, ROOT_NODE); break;
 
-        // ниже возможность читать дерево в постфиксной и инфиксной нотациях
+        // ниже возможность читать дерево в постфиксной и инфиксной нотациях, но ещё не сделал функции для этого
 
         // case POSTFIX_NOTATION: flag = read_tree_post(buffer, &pos, tree, &idx, NULL, ROOT_NODE); break;
         // case INFIX_NOTATION:   flag = read_tree     (buffer, &pos, tree, &idx, NULL, ROOT_NODE); break;
@@ -180,25 +178,6 @@ int read_tree_pre(const char* buffer, int* pos,
     (*pos)++;
     return 0;
 }
-
-/*
-int read_tree_pre(int start, int size, char* buffer, const char *path, struct tree_node_t* tree, FILE* output_pre, struct tree_node_t* parent, int side) {
-
-    for(int i = start; i < size; ++i) {
-        if(buffer[i] == '(') {
-            int data = 0;
-            sscanf((buffer+i+1), "%d", &data);
-            tree = init_node(parent, data, side);
-            tree++;
-            int st2 = read_tree_pre(i + 1, size, buffer, path, tree, output_pre, tree - 1, LEFT_NODE);
-            read_tree_pre(st2 + 1, size, buffer, path, tree, output_pre, tree - 2, RIGHT_NODE);
-        }
-        if(buffer[i] == ')') {
-            return i;
-        }
-    }
-    return 0;
-}*/
 
 int get_num_of_nodes(char* buffer, ssize_t size) {
     int cnt = 0;
@@ -270,13 +249,26 @@ struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t 
     return node;
 }
 
-void end(struct tree_node_t* parent, char* ts, FILE* Dump_file) {
-    free_tree(parent);
+void end(char* ts, FILE* Dump_file, ...) {
     free(ts);
     fclose(Dump_file);
+
+    va_list parents;
+    va_start(parents, Dump_file);
+
+    struct tree_node_t* parent = NULL;
+    do {
+        va_arg(parents, struct tree_node_t*);
+        free_tree(parent);
+    } while(parent != NULL);
+
+    va_end(parents);
+    return;
 }
 
 void free_tree(struct tree_node_t* node) {
+    if(!node) return;
+
     if(node -> left  != NULL) free_tree(node ->  left);
     if(node -> right != NULL) free_tree(node -> right);
 
