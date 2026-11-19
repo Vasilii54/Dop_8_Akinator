@@ -6,7 +6,7 @@
 #include <assert.h>
 #include <stdarg.h>
 
-typedef int MY_TYPE;
+typedef char MY_TYPE;
 
 enum some_constants {
     LEFT_NODE,
@@ -23,7 +23,7 @@ enum some_constants {
 #define ANCHOR printf("This is line %d\n", __LINE__);
 
 struct tree_node_t {
-    MY_TYPE data;
+    MY_TYPE data[30];
     struct tree_node_t* self;
     struct tree_node_t* left;
     struct tree_node_t* right;
@@ -38,8 +38,7 @@ void free_tree(struct tree_node_t* node);
 
 ssize_t get_file_size(const char *path);
 
-struct tree_node_t* init_root(MY_TYPE data);
-struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side); // side записаны в enum
+struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE* data, uint8_t side); // side записаны в enum
 
 void write_tree_into_file(const char* path, struct tree_node_t* parent, int mode);
 
@@ -119,23 +118,26 @@ int read_tree_pre(const char* buffer, int* pos,
     (*pos)++;                             // пропускаем '('
 
     // читаем число (с учётом знака)
-    int data = 0, neg = 0;
+    // int data = 0, neg = 0;
+    // if (buffer[*pos] == '-') { 
+        //     neg = 1; 
+        //     (*pos)++; 
+        // }
+        
+        // if (buffer[*pos] < '0' || buffer[*pos] > '9') { // если не число внутри скобок
+        //     printf("There is not a number inside staples (skobochki)\n");
+        //     return -1;
+        // }
+    char data[30] = {};
+    size_t i = 0;
+    while (buffer[*pos] != ')' && buffer[*pos] != '(' && buffer[*pos] != '\0') { //  TODO: считывание строк
+        data[i++] = buffer[(*pos)++];
+    }
+    data[i] = '\0';
 
-    if (buffer[*pos] == '-') { 
-        neg = 1; 
-        (*pos)++; 
-    }
-
-    if (buffer[*pos] < '0' || buffer[*pos] > '9') { // если не число внутри скобок
-        printf("There is not a number inside staples (skobochki)\n");
-        return -1;
-    }
-    while (buffer[*pos] >= '0' && buffer[*pos] <= '9') {
-        data = data * 10 + (buffer[*pos] - '0');
-        (*pos)++;
-    }
+    if(i == 0) { printf("Empty string in reading function!"); return -1; }
     
-    if (neg) data = -data;
+    // if (neg) data = -data;
 
     /* --- создаём узел и кладём в массив --- */
     struct tree_node_t* node = init_node(parent, data, side);
@@ -220,19 +222,19 @@ void write_tree_in_file_post(struct tree_node_t* parent, FILE* output) {
 
 // функции для работы с деревом
 
-struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side) {
+struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE* data, uint8_t side) {
     struct tree_node_t* node = (struct tree_node_t*)calloc(1, sizeof(struct tree_node_t));
     assert(node);
 
     node -> parent = parent;
-    node -> data = data;
+    strcpy(node -> data, data);
     node -> self = node;
 
     if(side == 0)      parent -> left  = node;
     else if(side == 1) parent -> right = node;
     else if(side != 2) { // обработка некорректного значения side 
         printf("Your side is not correct! 2 is root, 0 is left and 1 is right"
-               "but you gave init_node funcion side: %d. Node %p  with data %d and parent %p has been deleted, function returned NULL\n",
+               "but you gave init_node funcion side: %d. Node %p  with data %s and parent %p has been deleted, function returned NULL\n",
                                                    side,    node,         data,        parent);
         free(node);
         return NULL;

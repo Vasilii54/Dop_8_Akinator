@@ -106,12 +106,12 @@ void write_sons(FILE* list, struct tree_node_t* data) { // запись верш
 
 void print_node_in_file(FILE* list, struct tree_node_t* data) { // непосредственная запись вершины в файл
     // fillcolor = \"#71c76989\", style = \"filled\", 
-    if     (!data -> parent) fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent 0  | <self> self %x | <data> data %d | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#e71cd3", data -> self, data -> data);
+    if     (!data -> parent) fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent 0  | <self> self %x | <data> %s | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#e71cd3", data -> self, data -> data);
     else if(!data -> left && 
-            !data -> right)  fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> data %d | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#46f0d1", data -> parent, data -> self, data -> data);
-    else if(!data -> left)   fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> data %d | {<left> left 0  | <right> right %x}}\"];\n", data -> self, "#0ff169", data -> parent, data -> self, data -> data, data -> right);
-    else if(!data -> right)  fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> data %d | {<left> left %x | <right> right 0}}\"];\n", data -> self, "#f1ad0f", data -> parent, data -> self, data -> data, data -> left);
-    else                     fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> data %d | {<left> left %x | <right> right %x}}\"];\n", data -> self, "#12bf29", data -> parent, data -> self, data -> data, data -> left, data -> right);
+            !data -> right)  fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> %s | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#46f0d1", data -> parent, data -> self, data -> data);
+    else if(!data -> left)   fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> %s | {<left> left 0  | <right> right %x}}\"];\n", data -> self, "#0ff169", data -> parent, data -> self, data -> data, data -> right);
+    else if(!data -> right)  fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> %s | {<left> left %x | <right> right 0}}\"];\n", data -> self, "#f1ad0f", data -> parent, data -> self, data -> data, data -> left);
+    else                     fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> %s | {<left> left %x | <right> right %x}}\"];\n", data -> self, "#12bf29", data -> parent, data -> self, data -> data, data -> left, data -> right);
     return;
 }
 
