@@ -50,29 +50,45 @@ void write_tree_in_file_post(struct tree_node_t* parent, FILE* output);
 
 int get_num_of_nodes(char* buffer, ssize_t size);
 int read_tree_pre(const char* buffer, int* pos,
-                  struct tree_node_t** arr, int* idx,
+                  struct tree_node_t** node,
                   struct tree_node_t* parent, int side);
 
-struct tree_node_t** get_tree_from_file(const char* path, int mode); // ЧИТАЛКА
+struct tree_node_t* get_tree_from_file(const char* path, int mode); // ЧИТАЛКА
+
+// Функции для игры в акинатора
+void game(const char* path);
+void play(struct tree_node_t* root);
 
 // TODO: запись дерева в файл в префиксной и других формах, чтение из этого файла.
 
 int main() {
-    char* ts = get_time();
-    FILE* Dump_file = get_dump_file(ts);
 
-    struct tree_node_t** data = get_tree_from_file("akinator_data.txt", PREFIX_NOTATION);
+    game("akinator_data.txt");
 
-    add_picture(ts, data[0], Dump_file, "Считанные данные акинатора в удобном виде", QUICK_VIEW);
-
-    add_picture(ts, data[0], Dump_file, "Считанные данные акинатора в расширенном виде", FULL_VIEW);
-    
-
-    end(ts, Dump_file, data);
     return 0;
 }
 
-struct tree_node_t** get_tree_from_file(const char* path, int mode) {
+void game(const char* path) {
+    char* ts = get_time();
+    FILE* Dump_file = get_dump_file(ts);
+
+    struct tree_node_t* data = get_tree_from_file(path, PREFIX_NOTATION);
+
+    add_picture(ts, data, Dump_file, "Считанные данные акинатора в удобном виде", QUICK_VIEW);
+
+    add_picture(ts, data, Dump_file, "Считанные данные акинатора в расширенном виде", FULL_VIEW); 
+
+    play(data);
+
+    end(ts, Dump_file, data);
+    return;
+}
+
+void play(struct tree_node_t* root) {
+    return;
+}
+
+struct tree_node_t* get_tree_from_file(const char* path, int mode) {
     FILE* input_pre = fopen(path, "r");
 
     ssize_t size = get_file_size(path);
@@ -84,19 +100,19 @@ struct tree_node_t** get_tree_from_file(const char* path, int mode) {
     fclose(input_pre);
 
     int num_of_nodes = get_num_of_nodes(buffer, size);
-    
-    struct tree_node_t** tree = (struct tree_node_t**)calloc(num_of_nodes, sizeof(struct tree_node_t*));
-    assert(tree);
+
+    // struct tree_node_t** tree = (struct tree_node_t**)calloc(num_of_nodes, sizeof(struct tree_node_t*));
+    // assert(tree);
 
     int pos = 0;
-    int idx = 0;
-
     int flag = 0;
 
     // printf("In reading function buffer is: <%s>\n\n", buffer);
 
+    struct tree_node_t* root = NULL;
+
     switch(mode) {
-        case PREFIX_NOTATION:  flag = read_tree_pre (buffer, &pos, tree, &idx, NULL, ROOT_NODE); break;
+        case PREFIX_NOTATION:  flag = read_tree_pre(buffer, &pos, &root, NULL, ROOT_NODE); break;
 
         // ниже возможность читать дерево в постфиксной и инфиксной нотациях, но ещё не сделал функции для этого
 
@@ -109,11 +125,11 @@ struct tree_node_t** get_tree_from_file(const char* path, int mode) {
     if(flag < 0) printf("some error in reading\n");
     
     free(buffer);
-    return tree;
+    return root;
 }
 
 int read_tree_pre(const char* buffer, int* pos,
-                  struct tree_node_t** arr, int* idx,
+                  struct tree_node_t** node,
                   struct tree_node_t* parent, int side) {
 
     if (buffer[*pos] != '(') {
@@ -122,17 +138,6 @@ int read_tree_pre(const char* buffer, int* pos,
     }
     (*pos)++;                             // пропускаем '('
 
-    // читаем число (с учётом знака)
-    // int data = 0, neg = 0;
-    // if (buffer[*pos] == '-') { 
-        //     neg = 1; 
-        //     (*pos)++; 
-        // }
-        
-        // if (buffer[*pos] < '0' || buffer[*pos] > '9') { // если не число внутри скобок
-        //     printf("There is not a number inside staples (skobochki)\n");
-        //     return -1;
-        // }
     char data[30] = {};
     size_t i = 0;
     while (buffer[*pos] != ')' && buffer[*pos] != '(' && buffer[*pos] != '\0') { //  TODO: считывание строк
@@ -145,21 +150,21 @@ int read_tree_pre(const char* buffer, int* pos,
     // if (neg) data = -data;
 
     /* --- создаём узел и кладём в массив --- */
-    struct tree_node_t* node = init_node(parent, data, side);
+    *node = init_node(parent, data, side);
 
     if (!node) { printf("Error of node initialisation\n"); return -1; }
     
-    arr[(*idx)++] = node;
+    // arr[(*idx)++] = node; // рудимент
 
     // левый потомок, если он есть
     if (buffer[*pos] == '(') {
-        if (read_tree_pre(buffer, pos, arr, idx, node, LEFT_NODE) < 0)
+        if (read_tree_pre(buffer, pos, &((*node) -> left), *node, LEFT_NODE) < 0)
             return -1;
     }
 
     // правый потомок, если он есть
     if (buffer[*pos] == '(') {
-        if (read_tree_pre(buffer, pos, arr, idx, node, RIGHT_NODE) < 0)
+        if (read_tree_pre(buffer, pos, &((*node) -> right), *node, RIGHT_NODE) < 0)
             return -1;
     }
 
@@ -167,8 +172,8 @@ int read_tree_pre(const char* buffer, int* pos,
     if (buffer[*pos] != ')') {
         printf("Error - function is ower not on ')' char\n"
                "buffer is: %s\n"
-               "buffer[*pos] = <%c>, data = %d, node = %p, parent = %p, side = %d, pos = %d, idx = %d\n",
-                buffer,     buffer[*pos],  data,node -> self, parent -> self, side,     *pos,     *idx ); 
+               "buffer[*pos] = <%c>, data = %d, node = %p, parent = %p, side = %d, pos = %d\n",
+                buffer, buffer[*pos],  data,  (*node) -> self, parent -> self, side, *pos); 
         return -1;
     }
     
