@@ -43,7 +43,7 @@ struct tree_node_t* init_root(MY_TYPE data);
 struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side); // side == 2 is root, side == 0 is left son, side == 1 is right son
 
 void write_tree_in_file     (struct tree_node_t* parent, FILE* output);
-FILE* write_tree_in_file_pre(const char* path, struct tree_node_t* parent);
+void write_tree_in_file_pre (struct tree_node_t* parent, FILE* output);
 void write_tree_in_file_post(struct tree_node_t* parent, FILE* output);
 // TODO: запись дерева в файл в префиксной и других формах, чтение из этого файла.
 
@@ -59,8 +59,9 @@ int main() {
     struct tree_node_t* leftleft = init_node(left, 34, LEFT_NODE);
     add_picture(ts, parent, Dump_file, "Приклеил ещё");
 
-    FILE* output = write_tree_in_file_pre("tree1_pre.txt", parent);
-    fclose(output);
+    FILE* output1_pre = fopen("./tree1_pre.txt", "w");
+    write_tree_in_file_pre(parent, output1_pre);
+    fclose(output1_pre);
     // FILE* output_post = fopen("./tree1_post.txt", "w");
     // write_tree_in_file_post(parent, output_post);
     // fclose(output_post);
@@ -208,15 +209,12 @@ void write_tree_in_file(struct tree_node_t* parent, FILE* output) {
     return;
 }
 
-FILE* write_tree_in_file_pre(const char* path, struct tree_node_t* parent) {
-    FILE* output = fopen(path, "w");
-
+void write_tree_in_file_pre(struct tree_node_t* parent, FILE* output) {
     fprintf(output, "(%d", parent -> data);
-    if(parent ->  left) write_tree_in_file_pre(path, parent ->  left);
-    if(parent -> right) write_tree_in_file_pre(path, parent -> right);
+    if(parent ->  left) write_tree_in_file_pre(parent ->  left, output);
+    if(parent -> right) write_tree_in_file_pre(parent -> right, output);
     fprintf(output, ")");
-
-    return output;
+    return;
 }
 
 void write_tree_in_file_post(struct tree_node_t* parent, FILE* output) {
