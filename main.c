@@ -14,7 +14,9 @@ enum some_constants {
     ROOT_NODE,
     PREFIX_NOTATION,
     POSTFIX_NOTATION,
-    INFIX_NOTATION
+    INFIX_NOTATION,
+    FULL_VIEW,
+    QUICK_VIEW
 };
 
 #define LEN_TREE 30
@@ -61,7 +63,10 @@ int main() {
 
     struct tree_node_t** data = get_tree_from_file("akinator_data.txt", PREFIX_NOTATION);
 
-    add_picture(ts, data[0], Dump_file, "Считанные данные акинатора");
+    add_picture(ts, data[0], Dump_file, "Считанные данные акинатора в удобном виде", QUICK_VIEW);
+
+    add_picture(ts, data[0], Dump_file, "Считанные данные акинатора в расширенном виде", FULL_VIEW);
+    
 
     end(ts, Dump_file, data);
     return 0;
