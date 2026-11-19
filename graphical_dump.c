@@ -47,18 +47,18 @@ void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char
     char* buff = (char*)calloc(300, 1);
     // выполнение команды
     #ifndef GET_DOT_FILE
-        sprintf(buff, "dot -Tpng %s -o output_%s_%d.png && move ./output_%s_%d.png ./Dumps/Dump_%s/output_%s_%d.png >nul && del %s", 
-                            name,     ts, counter,                   ts, counter,           ts,        ts, counter,        name); 
+        sprintf(buff, "dot -Tpng %s -o output_%d.png && move ./output_%d.png ./Dumps/Dump_%s/output_%d.png >nul && del %s", 
+                                name,     counter,                    counter,           ts,        counter,        name); 
     // вариант ниже не удаляет list.dot, нужен для отладки
     #else
-        sprintf(buff, "dot -Tpng %s -o output_%s_%d.png && move ./output_%s_%d.png ./Dumps/Dump_%s/output_%s_%d.png >nul", 
-                            name,     ts, counter,                   ts, counter,           ts,        ts, counter);
+        sprintf(buff, "dot -Tpng %s -o output_%d.png && move ./output_%d.png ./Dumps/Dump_%s/output_%d.png >nul", 
+                                name,     counter,                    counter,           ts,        counter); 
     #endif
 
     // printf("<%s>\n", buff);
     system(buff);
     fprintf(Dump_file, "<p style=\"font-size: %dpx;\">%s</p>", TITLE_FONT_SIZE, head);
-    fprintf(Dump_file, "<img src = \"output_%s_%d.png\">\n\n<hr>\n\n", ts, counter);
+    fprintf(Dump_file, "<img src = \"output_%d.png\">\n\n<hr>\n\n", counter);
     return;
 }
 
