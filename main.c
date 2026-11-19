@@ -30,8 +30,10 @@ void end(struct tree_node_t* parent, char* ts, FILE* Dump_file);
 void print_node(struct tree_node_t* node);
 void free_tree(struct tree_node_t* node);
 
+struct tree_node_t** get_tree_from_file_pre(const char* path); // ЧИТАЛКА
+
 ssize_t get_file_size(const char *path);
-int get_num_of_nodes(const char *path, FILE* output);
+int get_num_of_nodes(char* buffer, ssize_t size);
 // int read_tree_pre(int start, int size, char* buffer, const char *path, struct tree_node_t* tree, FILE* output_pre, struct tree_node_t* parent, int side);
 int read_tree_pre(const char* buffer, int* pos,
                   struct tree_node_t** arr, int* idx,
@@ -70,49 +72,12 @@ int main() {
     // write_tree_in_file(parent, output);
     // fclose(output);
 
-    output_pre = fopen("tree1_pre.txt", "r");
-    // без get_num_of_nodes тк читает весь файл и позиция оказывается в конце файла
-    // int num_of_nodes = get_num_of_nodes("tree1_pre.txt", output_pre);
+    struct tree_node_t** tree1 = get_tree_from_file_pre("tree1_pre.txt");
 
-    int size = get_file_size("tree1_pre.txt");
-    char* buffer = (char*)calloc(size + 1, sizeof(char));
-    assert(buffer);
-    fread(buffer, 1, size, output_pre);
-    buffer[size] = '\0';
-    fclose(output_pre);
-
-    // считаем количество узлов по (
-    int num_of_nodes = 0;
-    for (int i = 0; i < size; ++i)
-        if (buffer[i] == '(') num_of_nodes++;
-
-
-    struct tree_node_t** tree1 = (struct tree_node_t**)calloc(num_of_nodes, sizeof(struct tree_node_t*));
-    // for(int i = 0; i < num_of_nodes; ++i) { // функция чтения из файла сама создаёт в памяти место под node
-    //     tree1[i] = (struct tree_node_t*)calloc(1, sizeof(struct tree_node_t));
-    // }
-
-    // printf("num of nodes is %d\n", get_num_of_nodes("tree1_pre.txt", output_pre));
-
-    // printf("size of file is: %d\n", size);
-    // ANCHOR
-    // read_tree_pre(0, size, buffer, "tree1_pre.txt", tree1, output_pre, NULL, ROOT_NODE);
-    int pos = 0;
-    int idx = 0;
-    if( read_tree_pre(buffer, &pos,
-                  tree1, &idx,
-                  NULL, ROOT_NODE) < 0) printf("some error\n");
-    
-    free(buffer);
-
-    // ANCHOR
-    fclose(output_pre);
-    add_picture(ts, tree1[0], Dump_file, "Прочитал из файла: Ж");
-    
-
+    add_picture(ts, tree1[0], Dump_file, "Прочитал из файла: ЖЖЖЖЖЖ");
+   
     struct tree_node_t* tree[LEN_TREE] = {};
     tree[0] = init_node(NULL, 1, ROOT_NODE);
-    // struct tree_node_t* sec_parent = init_node(NULL, 0, ROOT_NODE);
     for(int i = 1; i < 21; ++i) {
         tree[i] = init_node(tree[i / 2], i, i % 2);
         // add_picture(ts, tree[0], Dump_file, "");
@@ -122,57 +87,41 @@ int main() {
     write_tree_in_file_pre(tree[0], output2_pre);
     fclose(output2_pre);
 
-    // Теперь попробуем считать это дерево !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-    FILE* output_pre2 = fopen("tree2_pre.txt", "r");
-    // без get_num_of_nodes тк читает весь файл и позиция оказывается в конце файла
-    // int num_of_nodes = get_num_of_nodes("tree1_pre.txt", output_pre);
-
-    int size2 = get_file_size("tree2_pre.txt");
-    char* buffer2 = (char*)calloc(size2 + 1, sizeof(char));
-    assert(buffer2);
-    fread(buffer2, 1, size2, output_pre2);
-    buffer2[size2] = '\0';
-    fclose(output_pre2);
-
-    // считаем количество узлов по (
-    int num_of_nodes2 = 0;
-    for (int i = 0; i < size2; ++i)
-        if (buffer2[i] == '(') num_of_nodes2++;
-
-
-    struct tree_node_t** tree2 = (struct tree_node_t**)calloc(num_of_nodes2, sizeof(struct tree_node_t*));
-    // for(int i = 0; i < num_of_nodes; ++i) { // функция чтения из файла сама создаёт в памяти место под node
-    //     tree1[i] = (struct tree_node_t*)calloc(1, sizeof(struct tree_node_t));
-    // }
-
-    // printf("num of nodes is %d\n", get_num_of_nodes("tree1_pre.txt", output_pre));
-
-    // printf("size of file is: %d\n", size);
-    // ANCHOR
-    // read_tree_pre(0, size, buffer, "tree1_pre.txt", tree1, output_pre, NULL, ROOT_NODE);
-    int pos2 = 0;
-    int idx2 = 0;
-    if( read_tree_pre(buffer2, &pos2,
-                  tree2, &idx2,
-                  NULL, ROOT_NODE) < 0) printf("some error\n");
-    
-    free(buffer2);
-
-    // ANCHOR
-    fclose(output_pre2);
-    add_picture(ts, tree2[0], Dump_file, "Прочитал из файла ВО ВТОРОЙ РАЗ: Ж");
-    
-    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
     // FILE* output2 = fopen("./tree2.txt", "w");
     // write_tree_in_file(tree[0], output2);
     // fclose(output2);
+
+    // struct tree2**
+
     free_tree(tree1[0]);
-    free_tree(tree2[0]);
+    // free_tree(tree2);
     free_tree(tree[0]);
     end(parent, ts, Dump_file); 
     return 0;
+}
+
+struct tree_node_t** get_tree_from_file_pre(const char* path) {
+    FILE* input_pre = fopen(path, "r");
+
+    ssize_t size = get_file_size("tree1_pre.txt");
+
+    char* buffer = (char*)calloc(size + 1, sizeof(char));
+    assert(buffer);
+    fread(buffer, 1, size, input_pre);
+    buffer[size] = '\0';
+    fclose(input_pre);
+
+    int num_of_nodes = get_num_of_nodes(buffer, size);
+    
+    struct tree_node_t** tree = (struct tree_node_t**)calloc(num_of_nodes, sizeof(struct tree_node_t*));
+
+    int pos = 0;
+    int idx = 0;
+
+    if( read_tree_pre(buffer, &pos, tree, &idx, NULL, ROOT_NODE) < 0) printf("some error\n");
+    
+    free(buffer);
+    return tree;
 }
 
 int read_tree_pre(const char* buffer, int* pos,
@@ -182,35 +131,46 @@ int read_tree_pre(const char* buffer, int* pos,
     if (buffer[*pos] != '(') return -1;   // ожидаем '('
     (*pos)++;                              // пропускаем '('
 
-    /* --- читаем число (с учётом знака) --- */
+    // читаем число (с учётом знака)
     int data = 0, neg = 0;
-    if (buffer[*pos] == '-') { neg = 1; (*pos)++; }
-    if (buffer[*pos] < '0' || buffer[*pos] > '9') return -1;
+
+    if (buffer[*pos] == '-') { 
+        neg = 1; 
+        (*pos)++; 
+    }
+
+    if (buffer[*pos] < '0' || buffer[*pos] > '9') // если не число внутри скобок
+        return -1;
+    
     while (buffer[*pos] >= '0' && buffer[*pos] <= '9') {
         data = data * 10 + (buffer[*pos] - '0');
         (*pos)++;
     }
+    
     if (neg) data = -data;
 
     /* --- создаём узел и кладём в массив --- */
     struct tree_node_t* node = init_node(parent, data, side);
+
     if (!node) return -1;
+    
     arr[(*idx)++] = node;
 
-    /* --- левый потомок, если он есть --- */
+    // левый потомок, если он есть
     if (buffer[*pos] == '(') {
         if (read_tree_pre(buffer, pos, arr, idx, node, LEFT_NODE) < 0)
             return -1;
     }
 
-    /* --- правый потомок, если он есть --- */
+    // правый потомок, если он есть
     if (buffer[*pos] == '(') {
         if (read_tree_pre(buffer, pos, arr, idx, node, RIGHT_NODE) < 0)
             return -1;
     }
 
-    /* --- закрывающая скобка --- */
+    // закрывающая скобка
     if (buffer[*pos] != ')') return -1;
+    
     (*pos)++;
     return 0;
 }
@@ -234,22 +194,11 @@ int read_tree_pre(int start, int size, char* buffer, const char *path, struct tr
     return 0;
 }*/
 
-int get_num_of_nodes(const char *path, FILE* output) {
-    int size = get_file_size(path);
-    // printf("size of file is: %d\n", size);
-    char* buffer = (char*)calloc(size+1, sizeof(char));
-    assert(buffer != NULL);
-
-    fgets(buffer, MX_READ, output);
-    // buffer[m] = '\0'; // ?!
-    // printf("buffer is: %s\n", buffer);
-
+int get_num_of_nodes(char* buffer, ssize_t size) {
     int cnt = 0;
     for(int i = 0; i < size+1; ++i) {
         if(buffer[i] == ')') cnt++;
     }
-    free(buffer);
-    // printf("cnt is: %d\n", cnt);
     return cnt;
 }
 

@@ -1,14 +1,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include <string.h>
 #include <time.h>
 
+// функции для записи дерева в файл
 void write_tree(FILE* list, struct tree_node_t* data);
 void write_node(FILE* list, struct tree_node_t* data);
 void write_sons(FILE* list, struct tree_node_t* data);
 void write_node_first(FILE* list, struct tree_node_t* data);
 void print_node_in_file(FILE* list, struct tree_node_t* data);
+
+// функции для обработки полученного list.dot файла
+// char* ts = start_gpaphic_dumping()
 
 char* get_time();
 void make_folder(char* ts);
@@ -21,6 +24,8 @@ void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char
 // TODO!!!!!!!!
 // пройти по графу с помощью BFS и расположить вершины на соответсвующих им уровнях
 // для BFS НУЖНЫ ОЧЕРЕДИ ИЗ ПРЕДЫДУЩЕЙ ТАСКИ
+
+// Инструкция: для неудаления list.dot после завершения программы используйте g++ main.c с флагом -D GET_DOT_FILE
 
 void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char* head) { 
     // главная функция для записи текущего вида графа в html файл
@@ -40,15 +45,16 @@ void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char
     fclose(list);
 
     char* buff = (char*)calloc(300, 1);
-
-    // sprintf(buff, "dot -Tpng %s -o output_%s_%d.png && move ./output_%s_%d.png ./Dumps/Dump_%s/output_%s_%d.png >nul && del %s", 
-    //                        name,     ts, counter,                   ts, counter,           ts,        ts, counter,        name);
-    
+    // выполнение команды
+    #ifndef GET_DOT_FILE
+        sprintf(buff, "dot -Tpng %s -o output_%s_%d.png && move ./output_%s_%d.png ./Dumps/Dump_%s/output_%s_%d.png >nul && del %s", 
+                            name,     ts, counter,                   ts, counter,           ts,        ts, counter,        name); 
     // вариант ниже не удаляет list.dot, нужен для отладки
+    #else
+        sprintf(buff, "dot -Tpng %s -o output_%s_%d.png && move ./output_%s_%d.png ./Dumps/Dump_%s/output_%s_%d.png >nul", 
+                            name,     ts, counter,                   ts, counter,           ts,        ts, counter);
+    #endif
 
-    sprintf(buff, "dot -Tpng %s -o output_%s_%d.png && move ./output_%s_%d.png ./Dumps/Dump_%s/output_%s_%d.png >nul", 
-                        name,     ts, counter,                   ts, counter,           ts,        ts, counter);
-    
     // printf("<%s>\n", buff);
     system(buff);
     fprintf(Dump_file, "<p style=\"font-size: %dpx;\">%s</p>", TITLE_FONT_SIZE, head);
