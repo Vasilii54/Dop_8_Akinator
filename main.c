@@ -49,7 +49,6 @@ void write_tree_in_file_post(struct tree_node_t* parent, FILE* output);
 
 int main() {
     char* ts = get_time();
-    make_folder(ts);
     FILE* Dump_file = get_dump_file(ts);
 
     struct tree_node_t* parent = init_node(NULL, 52, ROOT_NODE);

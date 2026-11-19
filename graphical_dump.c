@@ -16,6 +16,7 @@ void print_node_in_file(FILE* list, struct tree_node_t* data);
 char* get_time();
 void make_folder(char* ts);
 FILE* get_dump_file(char* ts);
+FILE* create_dump_file(char* ts);
 void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char* head);
 
 #define HEADER_FONT_SIZE 70
@@ -115,6 +116,10 @@ void print_node_in_file(FILE* list, struct tree_node_t* data) { // непоср�
 }
 
 // НИЖЕ - ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ СОЗДАНИЯ ФАЙЛА ПО ПРАВИЛЬНОМУ ПУТИ, ЗАВИСЯЩЕМУ ОТ ВРЕМЕНИ
+FILE* get_dump_file(char* ts) {
+    make_folder(ts);
+    return create_dump_file(ts);
+}
 
 char* get_time() {
     time_t t = time(NULL);
@@ -135,7 +140,7 @@ void make_folder(char* ts) {
     free(first_buff);
 }
 
-FILE* get_dump_file(char* ts) {
+FILE* create_dump_file(char* ts) {
     char* relative_path = (char*)calloc(150, 1);
     assert(relative_path != NULL);
     sprintf(relative_path, "./Dumps/Dump_%s/Dump_%s.html", ts, ts);
