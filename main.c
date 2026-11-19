@@ -1,10 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <stdint.h>
 #include <assert.h>
 #include <stdarg.h>
+
+#include <windows.h>
+#include <locale.h>
 
 typedef char MY_TYPE;
 
@@ -58,6 +63,8 @@ struct tree_node_t* get_tree_from_file(const char* path, int mode); // ЧИТА�
 // Функции для игры в акинатора
 void game(const char* path);
 void play(struct tree_node_t* root);
+char get_answer();
+void readline(char* dst, size_t dst_size);
 
 // TODO: запись дерева в файл в префиксной и других формах, чтение из этого файла.
 
@@ -67,6 +74,8 @@ int main() {
 
     return 0;
 }
+// (zhivotnoe(Cherepaha(Murlika)(Poltorashka))(physik(seminarist(Tairova)(Ovchinkin))(President of Russia(Putin)(Kakoy-to chelovek))))
+
 // (Eto zhivotnoe?(Poltorashka)(Kakoy-to chelovek))
 void game(const char* path) {
     char* ts = get_time();
@@ -78,7 +87,13 @@ void game(const char* path) {
 
     add_picture(ts, data, Dump_file, "Считанные данные акинатора в расширенном виде", FULL_VIEW); 
 
+    // приветственные слова
+    printf("Hello, I am Akinator!\nLets start a game with me:\n"
+           "Think of a real or fictional character. I will try to guess it.\n");
+    
     play(data);
+
+    add_picture(ts, data, Dump_file, "Данные акинатора после игры", QUICK_VIEW); 
 
     write_tree_into_file(path, data, PREFIX_NOTATION);
 
@@ -87,8 +102,113 @@ void game(const char* path) {
 }
 
 void play(struct tree_node_t* root) {
-    
-    return;
+    // обработка дерева с одним сыном
+    if((root -> left && !(root -> right)) || (root -> right && !(root -> left))) { printf("Неверный случай! Дерево с одним поддеревом\n"); return; }
+
+    if(root -> left && root -> right) {
+        printf("Eto %s? [y/n]\n", root -> data);
+        // while(scanf(" %c", &answer) != 1 || (answer != 'y' && answer != 'n')) printf("Wrong input!\n");
+        
+        char answer = get_answer();
+
+        if(answer == 'y') play(root -> left);
+        else if(answer == 'n') play(root -> right);
+        else printf("Ошибка в программе, пользователь ввёл неправильный символ <%d> но это не было обработано\n", answer);
+    }
+    else if(!root -> left && !root -> right) {
+        printf("Eto %s!\nAm I right? [y/n]\n", root -> data);
+
+        char answer = get_answer();
+
+        if(answer == 'y') { 
+            printf("Of course! :) I always make a correct answer. Thank you for playing!\n"); 
+            return; 
+        }
+        else if(answer == 'n') { // потом добавить обработку неправильного ввода
+            printf("Oh now! I lost! I am so sad...\nPlease, enter the character that you guessed:\n");
+            char character[30] = {};
+            int r = 0;
+
+            readline(character, 29);
+
+            printf("Please, enter: the difference between %s and %s is that %s is...\n", root->data, character, character);
+            char difference[30] = {};
+            
+            readline(difference, 29);
+
+            MY_TYPE tmp[30] = {};
+            strcpy(tmp, root -> data);
+
+            strcpy(root -> data, difference);
+
+            init_node(root, character, LEFT_NODE);
+            init_node(root, tmp, RIGHT_NODE);
+
+            printf("Thank you for this game!\n");
+            return;
+        }
+        else { printf("you cant be here\n"); return; }
+    }
+    else {
+        printf("Ошибка в программе, попали в непонятно какой узел\n");
+        return;
+    }
+}
+
+
+// Читает одну непустую строку, обрезает пробелы по краям,
+// кладёт в dst (не длиннее dst_size - 1 символов).
+void readline(char* dst, size_t dst_size) {
+    for (;;) {
+        char buf[256];
+        if (!fgets(buf, sizeof buf, stdin)) {
+            return; // EOF / ошибка
+        }
+
+        // если строка не влезла — дочитываем остаток, чтобы не мусорить в буфере
+        if (!strchr(buf, '\n')) {
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {}
+            printf("Слишком длинный ввод, попробуйте ещё раз.\n");
+            continue;
+        }
+
+        // обрезаем пробелы с обоих концов
+        char *s = buf;
+        while (isspace((unsigned char)*s)) s++;
+        char *e = s + strlen(s);
+        while (e > s && isspace((unsigned char)e[-1])) e--;
+        *e = '\0';
+
+        if (*s == '\0') {
+            printf("Пустой ввод, попробуйте ещё раз.\n");
+            continue;
+        }
+
+        if ((size_t)(e - s) >= dst_size) {
+            printf("Слишком длинно (максимум %zu символов), попробуйте ещё раз.\n",
+                   dst_size - 1);
+            continue;
+        }
+
+        memcpy(dst, s, (size_t)(e - s));
+        dst[e - s] = '\0';
+        return;
+    }
+}
+
+char get_answer() {
+    char answer = '\0';
+    for (;;) {
+        int r = scanf(" %c", &answer);
+        if (r == EOF) { printf("\nget EOF, work is ower\n"); return '\0'; }
+        // убираем остаток строки
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF) {}
+
+        if (answer == 'y' || answer == 'n') return answer;
+        printf("Wrong input! Make it again, please.\n");
+    }
 }
 
 struct tree_node_t* get_tree_from_file(const char* path, int mode) {

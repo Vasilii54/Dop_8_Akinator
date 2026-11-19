@@ -1,1 +1,1 @@
-(Eto zhivotnoe?(Poltorashka)(Kakoy-to chelovek))
+(zhivotnoe(Черепаха(Murlika)(Poltorashka))(physik(seminarist(Tairova)(Ovchinkin))(President of Russia(Putin)(Kakoy-to chelovek))))
