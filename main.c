@@ -7,9 +7,14 @@
 
 typedef int MY_TYPE;
 
-#define ROOT_NODE  2
-#define LEFT_NODE  0
-#define RIGHT_NODE 1
+enum some_constants {
+    LEFT_NODE,
+    RIGHT_NODE,
+    ROOT_NODE,
+    PREFIX_NOTATION,
+    POSTFIX_NOTATION,
+    INFIX_NOTATION
+};
 
 #define LEN_TREE 30
 #define MX_READ 5000
@@ -30,27 +35,31 @@ void end(struct tree_node_t* parent, char* ts, FILE* Dump_file);
 void print_node(struct tree_node_t* node);
 void free_tree(struct tree_node_t* node);
 
-struct tree_node_t** get_tree_from_file_pre(const char* path); // ЧИТАЛКА
-
 ssize_t get_file_size(const char *path);
-int get_num_of_nodes(char* buffer, ssize_t size);
-// int read_tree_pre(int start, int size, char* buffer, const char *path, struct tree_node_t* tree, FILE* output_pre, struct tree_node_t* parent, int side);
-int read_tree_pre(const char* buffer, int* pos,
-                  struct tree_node_t** arr, int* idx,
-                  struct tree_node_t* parent, int side);
 
 struct tree_node_t* init_root(MY_TYPE data);
 struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side); // side == 2 is root, side == 0 is left son, side == 1 is right son
 
+void write_tree_into_file(const char* path, struct tree_node_t* parent, int mode);
+
 void write_tree_in_file     (struct tree_node_t* parent, FILE* output);
 void write_tree_in_file_pre (struct tree_node_t* parent, FILE* output);
 void write_tree_in_file_post(struct tree_node_t* parent, FILE* output);
+
+int get_num_of_nodes(char* buffer, ssize_t size);
+int read_tree_pre(const char* buffer, int* pos,
+                  struct tree_node_t** arr, int* idx,
+                  struct tree_node_t* parent, int side);
+
+struct tree_node_t** get_tree_from_file(const char* path, int mode); // ЧИТАЛКА
+
 // TODO: запись дерева в файл в префиксной и других формах, чтение из этого файла.
 
 int main() {
     char* ts = get_time();
     FILE* Dump_file = get_dump_file(ts);
 
+    // создадим пробное дерево вручную
     struct tree_node_t* parent = init_node(NULL, 52, ROOT_NODE);
     add_picture(ts, parent, Dump_file, "Родитель");
     struct tree_node_t* left = init_node(parent, 42, LEFT_NODE);
@@ -59,21 +68,14 @@ int main() {
     struct tree_node_t* leftleft = init_node(left, 34, LEFT_NODE);
     add_picture(ts, parent, Dump_file, "Приклеил ещё");
 
-    FILE* output1_pre = fopen("./tree1_pre.txt", "w");
-    write_tree_in_file_pre(parent, output1_pre);
-    fclose(output1_pre);
-    // FILE* output_post = fopen("./tree1_post.txt", "w");
-    // write_tree_in_file_post(parent, output_post);
-    // fclose(output_post);
+    write_tree_into_file("tree1_pre.txt", parent, PREFIX_NOTATION); 
+    // также можно записать в постфиксной и инфиксной нотациях, но пока что читалка только из префиксной
 
-    // FILE* output = fopen("./tree1.txt", "w");
-    // write_tree_in_file(parent, output);
-    // fclose(output);
-
-    struct tree_node_t** tree1 = get_tree_from_file_pre("tree1_pre.txt");
+    struct tree_node_t** tree1 = get_tree_from_file("tree1_pre.txt", PREFIX_NOTATION);
 
     add_picture(ts, tree1[0], Dump_file, "Прочитал из файла: ЖЖЖЖЖЖ");
    
+    // создадим ещё одно дерево - побольше
     struct tree_node_t* tree[LEN_TREE] = {};
     tree[0] = init_node(NULL, 1, ROOT_NODE);
     for(int i = 1; i < 21; ++i) {
@@ -81,13 +83,6 @@ int main() {
         // add_picture(ts, tree[0], Dump_file, "");
     }
 
-    // FILE* output2_pre = fopen("./tree2_pre.txt", "w");
-    // write_tree_in_file_pre(tree[0], output2_pre);
-    // fclose(output2_pre);
-
-    // FILE* output2 = fopen("./tree2.txt", "w");
-    // write_tree_in_file(tree[0], output2);
-    // fclose(output2);
 
     // struct tree2**
 
@@ -98,7 +93,7 @@ int main() {
     return 0;
 }
 
-struct tree_node_t** get_tree_from_file_pre(const char* path) {
+struct tree_node_t** get_tree_from_file(const char* path, int mode) {
     FILE* input_pre = fopen(path, "r");
 
     ssize_t size = get_file_size("tree1_pre.txt");
@@ -116,7 +111,20 @@ struct tree_node_t** get_tree_from_file_pre(const char* path) {
     int pos = 0;
     int idx = 0;
 
-    if( read_tree_pre(buffer, &pos, tree, &idx, NULL, ROOT_NODE) < 0) printf("some error\n");
+    int flag = 0;
+
+    switch(mode) {
+        case PREFIX_NOTATION:  flag = read_tree_pre (buffer, &pos, tree, &idx, NULL, ROOT_NODE); break;
+
+        // ниже возможность читать дерево в постфиксной и инфиксной нотациях
+
+        // case POSTFIX_NOTATION: flag = read_tree_post(buffer, &pos, tree, &idx, NULL, ROOT_NODE); break;
+        // case INFIX_NOTATION:   flag = read_tree     (buffer, &pos, tree, &idx, NULL, ROOT_NODE); break;
+
+        default: printf("strange mode of notation: %d in reading tree from file, function get_tree_from_file, path is %s\n", mode, path); break;
+    }
+
+    if(flag < 0) printf("some error in reading\n");
     
     free(buffer);
     return tree;
@@ -200,6 +208,22 @@ int get_num_of_nodes(char* buffer, ssize_t size) {
     return cnt;
 }
 
+// функции для записи дерева в файл разными нотациями
+
+void write_tree_into_file(const char* path, struct tree_node_t* parent, int mode) {
+    FILE* to_write_in = fopen(path, "w");
+
+    switch(mode) {
+        case PREFIX_NOTATION:  write_tree_in_file_pre (parent, to_write_in); break;
+        case POSTFIX_NOTATION: write_tree_in_file_post(parent, to_write_in); break;
+        case INFIX_NOTATION:   write_tree_in_file     (parent, to_write_in); break;
+
+        default: printf("strange mode of notation: %d in function write_tree_to_file, path is %s\n", mode, path); break;
+    }
+
+    fclose(to_write_in);
+}
+
 void write_tree_in_file(struct tree_node_t* parent, FILE* output) {
     fprintf(output, "(", parent -> data);
     if(parent ->  left) write_tree_in_file(parent ->  left, output);
@@ -224,6 +248,8 @@ void write_tree_in_file_post(struct tree_node_t* parent, FILE* output) {
     fprintf(output, "%d)", parent -> data);
     return;
 }
+
+// функции для работы с деревом
 
 struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE data, uint8_t side) {
     struct tree_node_t* node = (struct tree_node_t*)calloc(1, sizeof(struct tree_node_t));
