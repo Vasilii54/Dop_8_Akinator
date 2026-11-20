@@ -96,8 +96,8 @@ void write_node(FILE* list, struct tree_node_t* data, int mode) { // запис�
             if(data -> right)  fprintf(list, "node_%x:<right> -> node_%x[color=\"#07e7e7\",style=\"bold\",arrowhead=\"vee\"];\n",  data -> self, data -> right -> self);
             break;
         case QUICK_VIEW:
-            if(data -> left)   fprintf(list, "node_%x -> node_%x[label=\"Da\",color=\"#e8930b\",style=\"bold\",arrowhead=\"vee\"];\n",   data -> self, data -> left -> self);
-            if(data -> right)  fprintf(list, "node_%x -> node_%x[label=\"Net\",color=\"#07e7e7\",style=\"bold\",arrowhead=\"vee\"];\n",  data -> self, data -> right -> self);
+            if(data -> left)   fprintf(list, "node_%x -> node_%x[label=\"Да\",color=\"#e8930b\",style=\"bold\",arrowhead=\"vee\"];\n",   data -> self, data -> left -> self);
+            if(data -> right)  fprintf(list, "node_%x -> node_%x[label=\"Нет\",color=\"#07e7e7\",style=\"bold\",arrowhead=\"vee\"];\n",  data -> self, data -> right -> self);
             break;
     }
     return;
@@ -112,21 +112,21 @@ void print_node_in_file(FILE* list, struct tree_node_t* data, int mode) { // н�
     // fillcolor = \"#71c76989\", style = \"filled\", 
     switch(mode) {
         case FULL_VIEW:
-            if     (!data -> parent) fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent 0  | <self> self %x | <data> Eto %s? | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#e71cd3", data -> self, data -> data);
+            if     (!data -> parent) fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent 0  | <self> self %x | <data> Это %s? | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#e71cd3", data -> self, data -> data);
             else if(!data -> left && 
                     !data -> right)  fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> %s      | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#46f0d1", data -> parent, data -> self, data -> data);
             else if( data -> left && 
-                     data -> right)  fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> Eto %s? | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#46f0d1", data -> parent, data -> self, data -> data);
+                     data -> right)  fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> Это %s? | {<left> left 0  | <right> right 0}}\"];\n", data -> self, "#46f0d1", data -> parent, data -> self, data -> data);
             else if(!data -> left)   fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> %s      | {<left> left 0  | <right> right %x}}\"];\n", data -> self, "#0ff169", data -> parent, data -> self, data -> data, data -> right);
             else if(!data -> right)  fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> %s      | {<left> left %x | <right> right 0}}\"];\n", data -> self, "#f1ad0f", data -> parent, data -> self, data -> data, data -> left);
             else                     fprintf(list, "node_%x [shape=Mrecord, color=\"%s\", label=\"{<parent> parent %x | <self> self %x | <data> %s      | {<left> left %x | <right> right %x}}\"];\n", data -> self, "#12bf29", data -> parent, data -> self, data -> data, data -> left, data -> right);
             break;
         case QUICK_VIEW:
-            if     (!data -> parent) fprintf(list, "node_%x [shape=invhouse, color=\"%s\", label=\"Eto %s?\"];\n", data -> self, "#e71cd3",data -> data);
+            if     (!data -> parent) fprintf(list, "node_%x [shape=invhouse, color=\"%s\", label=\"Это %s?\"];\n", data -> self, "#e71cd3",data -> data);
             else if(!data -> left && // листок, или висячая вершина
                     !data -> right)  fprintf(list, "node_%x [shape=hexagon, color=\"%s\", label=\"%s\"];\n", data -> self, "#12ca1e", data -> data);
             else if( data -> left &&  // узел с вопросом
-                     data -> right)  fprintf(list, "node_%x [shape=hexagon, color=\"%s\", label=\"Eto %s?\"];\n", data -> self, "#f1e315", data -> data);
+                     data -> right)  fprintf(list, "node_%x [shape=hexagon, color=\"%s\", label=\"Это %s?\"];\n", data -> self, "#f1e315", data -> data);
             else if(!data -> left)   fprintf(list, "node_%x [shape=doubleoctagon, color=\"%s\", label=\"%s\"];\n", data -> self, "#0ff169", data -> data);
             else if(!data -> right)  fprintf(list, "node_%x [shape=doubleoctagon, color=\"%s\", label=\"%s\"];\n", data -> self, "#f1ad0f", data -> data);
             else                     fprintf(list, "node_%x [shape=box3d, color=\"%s\", label=\"%s\"];\n", data -> self, "#12bf29", data -> data);

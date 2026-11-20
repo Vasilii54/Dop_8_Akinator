@@ -24,13 +24,13 @@ enum some_constants {
     QUICK_VIEW
 };
 
-#define LEN_TREE 30
+#define LEN_DATA 100
 #define MX_READ 5000
 
 #define ANCHOR printf("This is line %d\n", __LINE__);
 
 struct tree_node_t {
-    MY_TYPE data[30];
+    MY_TYPE data[LEN_DATA];
     struct tree_node_t* self;
     struct tree_node_t* left;
     struct tree_node_t* right;
@@ -65,18 +65,22 @@ void game(const char* path);
 void play(struct tree_node_t* root);
 char get_answer();
 void readline(char* dst, size_t dst_size);
+void do_language();
+int yes_or_no();
 
 // TODO: запись дерева в файл в префиксной и других формах, чтение из этого файла.
 
+// TODO: добавить возможность смотреть определение объекта, видеть разницу и сходство между А и Б
+// TODO: окошко с игрой (raylib или txwindow)
+
 int main() {
+    do_language();
 
     game("akinator_data.txt");
 
     return 0;
 }
-// (zhivotnoe(Cherepaha(Murlika)(Poltorashka))(physik(seminarist(Tairova)(Ovchinkin))(President of Russia(Putin)(Kakoy-to chelovek))))
 
-// (Eto zhivotnoe?(Poltorashka)(Kakoy-to chelovek))
 void game(const char* path) {
     char* ts = get_time();
     FILE* Dump_file = get_dump_file(ts);
@@ -88,10 +92,13 @@ void game(const char* path) {
     add_picture(ts, data, Dump_file, "Считанные данные акинатора в расширенном виде", FULL_VIEW); 
 
     // приветственные слова
-    printf("Hello, I am Akinator!\nLets start a game with me:\n"
-           "Think of a real or fictional character. I will try to guess it.\n");
+    printf("Здравствуйте, я Акинатор!\nДавайте поиграем:\n"
+           "Загадайте реального или вымышленного персонажа, а я попробую отгадать его.\n");
     
-    play(data);
+    do {
+        play(data);
+        printf("Спасибо за игру! Вы хотели бы сыграть ещё?\n");
+    } while(yes_or_no());
 
     add_picture(ts, data, Dump_file, "Данные акинатора после игры", QUICK_VIEW); 
 
@@ -106,48 +113,46 @@ void play(struct tree_node_t* root) {
     if((root -> left && !(root -> right)) || (root -> right && !(root -> left))) { printf("Неверный случай! Дерево с одним поддеревом\n"); return; }
 
     if(root -> left && root -> right) {
-        printf("Eto %s? [y/n]\n", root -> data);
-        // while(scanf(" %c", &answer) != 1 || (answer != 'y' && answer != 'n')) printf("Wrong input!\n");
-        
-        char answer = get_answer();
+        printf("Это %s? [да/нет]\n", root -> data);
 
-        if(answer == 'y') play(root -> left);
-        else if(answer == 'n') play(root -> right);
-        else printf("Ошибка в программе, пользователь ввёл неправильный символ <%d> но это не было обработано\n", answer);
+        int answer = yes_or_no();
+
+        if     (answer == 1) play(root -> left);
+        else if(answer == 0) play(root -> right);
+        else printf("smth strange\n");
     }
     else if(!root -> left && !root -> right) {
-        printf("Eto %s!\nAm I right? [y/n]\n", root -> data);
+        printf("Это %s!\nЯ прав? [да/нет]\n", root -> data);
 
-        char answer = get_answer();
+        int answer = yes_or_no();
 
-        if(answer == 'y') { 
-            printf("Of course! :) I always make a correct answer. Thank you for playing!\n"); 
+        if(answer == 1) { 
+            printf("А как же! :) Я всегда даю правильный ответ.\n"); 
             return; 
         }
-        else if(answer == 'n') { // потом добавить обработку неправильного ввода
-            printf("Oh now! I lost! I am so sad...\nPlease, enter the character that you guessed:\n");
-            char character[30] = {};
+        else if(answer == 0) {
+            printf("О нет! Я проиграл! Как жаль...\nПожалуйста, введите имя персонажа, которого вы загадали:\n");
+            char character[LEN_DATA] = {};
             int r = 0;
 
-            readline(character, 29);
+            readline(character, LEN_DATA - 1);
 
-            printf("Please, enter: the difference between %s and %s is that %s is...\n", root->data, character, character);
-            char difference[30] = {};
+            printf("Пожалуйста, дополните предложение: разница между %s и %s в том, что %s...\n", root->data, character, character);
+            char difference[LEN_DATA] = {};
             
-            readline(difference, 29);
+            readline(difference, LEN_DATA - 1);
 
-            MY_TYPE tmp[30] = {};
+            MY_TYPE tmp[LEN_DATA] = {};
             strcpy(tmp, root -> data);
 
             strcpy(root -> data, difference);
 
             init_node(root, character, LEFT_NODE);
             init_node(root, tmp, RIGHT_NODE);
-
-            printf("Thank you for this game!\n");
+            
             return;
         }
-        else { printf("you cant be here\n"); return; }
+        else { printf("в эту ветку невозможно попасть\n"); return; }
     }
     else {
         printf("Ошибка в программе, попали в непонятно какой узел\n");
@@ -155,6 +160,34 @@ void play(struct tree_node_t* root) {
     }
 }
 
+int yes_or_no() {
+    char answer[10] = {};
+    for(;;) {
+        readline(answer, 9);
+
+        if(!strcmp(answer, "да") || 
+        !strcmp(answer, "д") || 
+        !strcmp(answer, "yes") || 
+        !strcmp(answer, "y") || 
+        !strcmp(answer, "Да") || 
+        !strcmp(answer, "Д") || 
+        !strcmp(answer, "Yes") || 
+        !strcmp(answer, "Y")) 
+                return 1;
+        else if(!strcmp(answer, "нет") || 
+        !strcmp(answer, "н") || 
+        !strcmp(answer, "no") || 
+        !strcmp(answer, "n") || 
+        !strcmp(answer, "Нет") || 
+        !strcmp(answer, "Н") || 
+        !strcmp(answer, "No") || 
+        !strcmp(answer, "N"))
+                return 0;
+        else 
+                printf("Пожалуйста, повторите ввод, используя одно из слов:\n"
+                    "да, д, yes, y, Да, Д, Yes, Y, нет, н, no, n, Нет, Н, No, N\n");
+    }
+}
 
 // Читает одну непустую строку, обрезает пробелы по краям,
 // кладёт в dst (не длиннее dst_size - 1 символов).
@@ -216,11 +249,15 @@ struct tree_node_t* get_tree_from_file(const char* path, int mode) {
 
     ssize_t size = get_file_size(path);
 
+    // printf("Size is: %d\n", size);
+
     char* buffer = (char*)calloc(size + 1, sizeof(char));
     assert(buffer);
     fread(buffer, 1, size, input_pre);
     buffer[size] = '\0';
     fclose(input_pre);
+
+    // printf("Buffer is: <%s>\n", buffer);
 
     // int num_of_nodes = get_num_of_nodes(buffer, size);
 
@@ -261,7 +298,9 @@ int read_tree_pre(const char* buffer, int* pos,
     }
     (*pos)++;                             // пропускаем '('
 
-    char data[30] = {};
+    // printf("Buffer in reading func is: <%s>, pos = %d\n", buffer, *pos);
+
+    char data[LEN_DATA] = {};
     size_t i = 0;
     while (buffer[*pos] != ')' && buffer[*pos] != '(' && buffer[*pos] != '\0') { //  TODO: считывание строк
         data[i++] = buffer[(*pos)++];
@@ -418,4 +457,11 @@ ssize_t get_file_size(const char *path) {
     }
 
     return (ssize_t)st.st_size; // приведение типа тк по умолчанию тип off_t
+}
+
+void do_language() { // вызывает функции для вывода в консоль на русском языке
+    setlocale(LC_ALL, "ru_RU.UTF-8"); 
+    // Принудительно переключаем кодовую страницу консоли на UTF-8
+    SetConsoleOutputCP(CP_UTF8); // для вывода
+    SetConsoleCP(CP_UTF8);       // для ввода
 }
