@@ -26,6 +26,11 @@ enum some_constants {
 
 #define LEN_DATA 100
 #define MX_READ 5000
+#define NUM_OF_NODES 200
+#define DEPTH_OF_TREE 30
+
+#define BOTH_KIDS(x) ((x->left) && (x->right))
+#define NO_KIDS(x) (!(x->left) && !(x->right))
 
 #define ANCHOR printf("This is line %d\n", __LINE__);
 
@@ -61,12 +66,21 @@ int read_tree_pre(const char* buffer, int* pos,
 struct tree_node_t* get_tree_from_file(const char* path, int mode); // ЧИТАЛКА
 
 // Функции для игры в акинатора
-void game(const char* path);
+void game_on_tree(const char* path);
+void game(struct tree_node_t* data);
 void play(struct tree_node_t* root);
 char get_answer();
+int get_num(int floor, int ceil);
 void readline(char* dst, size_t dst_size);
 void do_language();
 int yes_or_no();
+
+void gamemode_two(struct tree_node_t* data);
+void gamemode_three(struct tree_node_t* data);
+void fill_names(struct tree_node_t* data, char names[NUM_OF_NODES][LEN_DATA], int* pos);
+
+void find_node(struct tree_node_t* data, char name[LEN_DATA]);
+void print_path(struct tree_node_t* node, int mode);
 
 // TODO: запись дерева в файл в префиксной и других формах, чтение из этого файла.
 
@@ -76,12 +90,12 @@ int yes_or_no();
 int main() {
     do_language();
 
-    game("akinator_data.txt");
+    game_on_tree("akinator_data.txt");
 
     return 0;
 }
 
-void game(const char* path) {
+void game_on_tree(const char* path) {
     char* ts = get_time();
     FILE* Dump_file = get_dump_file(ts);
 
@@ -91,14 +105,7 @@ void game(const char* path) {
 
     add_picture(ts, data, Dump_file, "Считанные данные акинатора в расширенном виде", FULL_VIEW); 
 
-    // приветственные слова
-    printf("Здравствуйте, я Акинатор!\nДавайте поиграем:\n"
-           "Загадайте реального или вымышленного персонажа, а я попробую отгадать его.\n");
-    
-    do {
-        play(data);
-        printf("Спасибо за игру! Вы хотели бы сыграть ещё?\n");
-    } while(yes_or_no());
+    game(data);
 
     add_picture(ts, data, Dump_file, "Данные акинатора после игры", QUICK_VIEW); 
 
@@ -106,6 +113,135 @@ void game(const char* path) {
 
     end(ts, Dump_file, data);
     return;
+}
+
+void game(struct tree_node_t* data) {
+    // приветственные слова
+    do {
+        printf("Здравствуйте, я Акинатор!\nДавайте поиграем. У меня есть три режима:\n"
+            "1. Отгадать вашего персонажа\n"
+            "2. Дать определение персонажа\n"
+            "3. Описать разницу и сходство между персонажами\n"
+            "Выберите режим и введите цифру от одного до трёх:\n");
+        
+        int mode = get_num(1, 3);
+        
+
+        switch(mode) {
+            case 1:
+                printf("Загадайте реального или вымышленного персонажа, а я попробую отгадать его.\n");
+                
+                play(data);
+
+                break;
+            case 2:
+                // функция вывода всех определений, затем считывание ввода пользователя, потом вывод пути, то есть определения
+                gamemode_two(data);
+
+                break;
+            case 3:
+                // здесь пользователь выбирает два определения и должен увидеть их общий путь и вопрос, на котором пути разошлись.
+                gamemode_three(data);
+                break;
+        }
+
+        printf("Спасибо за игру! Вы хотели бы сыграть ещё? [да/нет]\n");
+    } while(yes_or_no());
+}
+
+// функция вывода всех определений, затем считывание ввода пользователя, потом вывод пути, то есть определения
+void gamemode_two(struct tree_node_t* data) {
+    printf("Ниже представлен занумерованный список определений, выберите одно из них.\n");
+    char names[NUM_OF_NODES][LEN_DATA] = {};
+    int pos = 0;
+    fill_names(data, names, &pos);
+    int i = 0;
+
+    printf("\n-------------------------\n");
+    while(names[i][0] != '\0' && i < NUM_OF_NODES) {
+        printf("%3d. %s\n", i, names[i++]);
+    }
+    printf("\n-------------------------\n\n");
+
+    int num = get_num(1, i + 1);
+    
+    char path[DEPTH_OF_TREE][LEN_DATA] = {};
+    // int pos2 = 0;
+    // print_path_to_node(data, path, names[num - 1], pos2);
+    printf("Вы выбрали объект %s. Его определение таково:\n", names[num - 1]);
+    find_node(data, names[num - 1]);
+    printf("\b\b\n");
+}
+
+void fill_names(struct tree_node_t* data, char names[NUM_OF_NODES][LEN_DATA], int* pos) {
+    if(BOTH_KIDS(data)) {
+        fill_names(data -> left,  names, pos);
+        fill_names(data -> right, names, pos);
+    } else if(NO_KIDS(data)) {
+        // printf("Now if function fill_names. Current name is <%s>\n", data -> data);
+        strcpy(names[(*pos)++], data -> data);
+        return;
+    } else {
+        printf("Error: node have only one kid\n");
+        return;
+    }
+}
+
+void find_node(struct tree_node_t* data, char name[LEN_DATA]) {
+    if(strcmp(data -> data, name) == 0) {
+        printf("%s это ", name);
+        print_path(data, 1);
+        return;
+    } else {
+        if(data -> left)  find_node(data -> left, name);
+        if(data -> right) find_node(data -> right, name);
+        return;
+    }
+}
+
+void print_path(struct tree_node_t* node, int mode) {
+    if(!(node -> parent)) {
+        return;
+    } else {
+        if(mode == 1) {
+            if((node -> parent) -> left == node -> self) { // ДА
+                printf("%s",(node -> parent) -> data);
+            } else if((node -> parent) -> right == node -> self) { // НЕТ
+                printf("не %s",(node -> parent) -> data);
+            }
+        } else {
+            if((node -> parent) -> left == node -> self) { // ДА
+                printf(", %s",(node -> parent) -> data);
+            } else if((node -> parent) -> right == node -> self) { // НЕТ
+                printf(", не %s",(node -> parent) -> data);
+            }
+        }
+        print_path(node -> parent, 0);
+    }
+}
+
+// void print_path_to_node(struct tree_node_t* data, char path[DEPTH_OF_TREE][LEN_DATA], char name[LEN_DATA], int* pos) {
+//     if(strcmp(data -> data, name) == 0) {
+//         path[(*pos)++] = (data -> parent) -> data;
+//         writre
+//     }
+// }
+
+void gamemode_three(struct tree_node_t* data) {
+
+}
+
+int get_num(int floor, int ceil) {
+    for(;;) {
+        char answer[10] = {};
+        readline(answer, 9);
+        int mode = atoi(answer);
+        if(mode < floor || mode > ceil) {
+            printf("Пожалуйста, повторите ваш выбор режима, используя 1, 2 или 3\n");
+        } else {
+            return mode;
+        }
+    }
 }
 
 void play(struct tree_node_t* root) {
