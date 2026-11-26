@@ -79,14 +79,17 @@ void gamemode_two(struct tree_node_t* data);
 void gamemode_three(struct tree_node_t* data);
 void fill_names(struct tree_node_t* data, char names[NUM_OF_NODES][LEN_DATA], int* pos);
 
-void find_node(struct tree_node_t* data, char name[LEN_DATA]);
-void print_path(struct tree_node_t* node, int mode);
+void find_node(struct tree_node_t *data, const char name[], char (*list)[LEN_DATA], int mode);
+void print_path(struct tree_node_t *node, int *idx, char (*list)[LEN_DATA], int mode); // от mode зависит нужна ли печать пути во время исполнения
+
+int my_strlen(char str[LEN_DATA]);
 
 // TODO: запись дерева в файл в префиксной и других формах, чтение из этого файла.
 
 // TODO: добавить возможность смотреть определение объекта, видеть разницу и сходство между А и Б
 // TODO: окошко с игрой (raylib или txwindow)
 
+// TODO:: СДЕЛАТЬ ЗАПИСЬ ПУТИ В СПИСОК, ЗАТЕМ СРАВНИВАТЬ ПУТИ В ТРЕТЬЕМ РЕЖИМЕ И ВЫВОДИТЬ ПОХОЖЕСТЬ/ РАЗНОСТЬ
 int main() {
     do_language();
 
@@ -149,6 +152,73 @@ void game(struct tree_node_t* data) {
     } while(yes_or_no());
 }
 
+void gamemode_three(struct tree_node_t* data) {
+    printf("Ниже представлен занумерованный список определений, выберите два из них и введите выбранные номера в отдельных строчках.\n");
+    char names[NUM_OF_NODES][LEN_DATA] = {};
+    int pos = 0;
+    fill_names(data, names, &pos);
+    int i = 0;
+
+    printf("\n-------------------------\n");
+    while(names[i][0] != '\0' && i < NUM_OF_NODES) {
+        printf("%3d. %s\n", i, names[i++]);
+    }
+    printf("\n-------------------------\n\n");
+
+    int a = get_num(1, i + 1);
+    int b = get_num(1, i + 1);
+
+    printf("Вы выбрали объекты %s и %s. Разница между ними в том, что ", names[a - 1], names[b - 1]);
+
+    // printf("a = %d, b = %d\nList1:\n", a, b);
+
+    char list1[DEPTH_OF_TREE][LEN_DATA] = {};
+    find_node(data, names[a - 1], list1, 0); // ноль тк не нужно выводить путь
+
+    char list2[DEPTH_OF_TREE][LEN_DATA] = {};
+    find_node(data, names[b - 1], list2, 0);
+    
+    // printf("List1:\n");
+    // for (int i = 0; i < DEPTH_OF_TREE && list1[i][0]; i++)
+    //     printf("  [%d] %s\n", i, list1[i]);
+
+    // printf("List2:\n");
+    // for (int i = 0; i < DEPTH_OF_TREE && list2[i][0]; i++)
+    //     printf("  [%d] %s\n", i, list2[i]);
+
+    for(int j = 0; j < i; ++j) {
+        if(strcmp(list1[j] + 3, list2[j] + 3) != 0) { // сравниваем без "не"
+            // printf("%s\n", list1[j - 1]);
+            if(strncmp(list1[j], "не ", 3) == 0) {
+                printf("%s, в отличие от %s, является%s.\n", names[b - 1], names[a - 1], list2[j]);
+            } else if(strncmp(list2[j], "не ", 3) == 0) {
+                printf("%s, в отличие от %s, является%s.\n", names[a - 1], names[b - 1], list1[j]);
+            } else {
+                printf("Something wrong in third gamemode.\n");
+            }
+            if(j > 0) {
+                printf("При этом сходство между ними в том, что каждый из них %s", list1[0]);
+                for(int k = 1; k < j; ++k) {
+                    printf(", %s", list1[k]);
+                } putchar('\n');
+
+            } 
+            else printf("Сходство между ними отсутствует.\n");
+            break;
+        }
+    }
+}
+
+int my_strlen(char str[LEN_DATA]) {
+    for(int i = 0; i < LEN_DATA; ++i) {
+        if(str[i] == '\0') {
+            return i;
+        }
+    }
+    printf("Cant find zero termination\n");
+    return -1;
+}
+
 // функция вывода всех определений, затем считывание ввода пользователя, потом вывод пути, то есть определения
 void gamemode_two(struct tree_node_t* data) {
     printf("Ниже представлен занумерованный список определений, выберите одно из них.\n");
@@ -169,8 +239,14 @@ void gamemode_two(struct tree_node_t* data) {
     // int pos2 = 0;
     // print_path_to_node(data, path, names[num - 1], pos2);
     printf("Вы выбрали объект %s. Его определение таково:\n", names[num - 1]);
-    find_node(data, names[num - 1]);
-    printf("\b\b\n");
+    char list[DEPTH_OF_TREE][LEN_DATA] = {};
+    find_node(data, names[num - 1], list, 1);
+
+    // после вызова: list[0..k-1] — путь от корня к цели
+
+    for (int i = 0; i < DEPTH_OF_TREE && list[i][0]; i++)
+        printf("  [%d] %s\n", i, list[i]);
+
 }
 
 void fill_names(struct tree_node_t* data, char names[NUM_OF_NODES][LEN_DATA], int* pos) {
@@ -187,48 +263,33 @@ void fill_names(struct tree_node_t* data, char names[NUM_OF_NODES][LEN_DATA], in
     }
 }
 
-void find_node(struct tree_node_t* data, char name[LEN_DATA]) {
-    if(strcmp(data -> data, name) == 0) {
-        printf("%s это ", name);
-        print_path(data, 1);
+void print_path(struct tree_node_t *node, int *idx, char (*list)[LEN_DATA], int mode) {
+    if (!node->parent)
         return;
-    } else {
-        if(data -> left)  find_node(data -> left, name);
-        if(data -> right) find_node(data -> right, name);
-        return;
-    }
+
+    print_path(node->parent, idx, list, mode); // уходим в корень
+
+    int is_left = ((node->parent)->left == node);
+
+    if(mode) printf("%s%s%s", *idx ? ", " : "", is_left ? "" : "не ", (node->parent)->data);
+
+    // запись в массив list[*idx]
+    snprintf(list[*idx], LEN_DATA, "%s%s", is_left ? "   " : "не ", (node->parent)->data);
+    // snprintf(list[*idx], LEN_DATA, "%s", (node->parent)->data); // запись без "не"
+
+    (*idx)++;
 }
 
-void print_path(struct tree_node_t* node, int mode) {
-    if(!(node -> parent)) {
+void find_node(struct tree_node_t *data, const char name[], char (*list)[LEN_DATA], int mode) {
+    if (strcmp(data->data, name) == 0) {
+        if(mode) printf("%s это ", name);
+        int idx = 0;
+        print_path(data, &idx, list, mode);
+        if(mode) printf("\n");
         return;
-    } else {
-        if(mode == 1) {
-            if((node -> parent) -> left == node -> self) { // ДА
-                printf("%s",(node -> parent) -> data);
-            } else if((node -> parent) -> right == node -> self) { // НЕТ
-                printf("не %s",(node -> parent) -> data);
-            }
-        } else {
-            if((node -> parent) -> left == node -> self) { // ДА
-                printf(", %s",(node -> parent) -> data);
-            } else if((node -> parent) -> right == node -> self) { // НЕТ
-                printf(", не %s",(node -> parent) -> data);
-            }
-        }
-        print_path(node -> parent, 0);
     }
-}
-
-// void print_path_to_node(struct tree_node_t* data, char path[DEPTH_OF_TREE][LEN_DATA], char name[LEN_DATA], int* pos) {
-//     if(strcmp(data -> data, name) == 0) {
-//         path[(*pos)++] = (data -> parent) -> data;
-//         writre
-//     }
-// }
-
-void gamemode_three(struct tree_node_t* data) {
-
+    if (data->left)  find_node(data->left,  name, list, mode);
+    if (data->right) find_node(data->right, name, list, mode);
 }
 
 int get_num(int floor, int ceil) {
@@ -237,7 +298,7 @@ int get_num(int floor, int ceil) {
         readline(answer, 9);
         int mode = atoi(answer);
         if(mode < floor || mode > ceil) {
-            printf("Пожалуйста, повторите ваш выбор режима, используя 1, 2 или 3\n");
+            printf("Пожалуйста, повторите ваш выбор режима, используя числа от %d до %d\n", floor, ceil);
         } else {
             return mode;
         }
