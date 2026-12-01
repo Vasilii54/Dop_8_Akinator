@@ -271,6 +271,7 @@ void print_path(struct tree_node_t *node, int *idx, char (*list)[LEN_DATA], int 
 
     int is_left = ((node->parent)->left == node);
 
+    
     if(mode) printf("%s%s%s", *idx ? ", " : "", is_left ? "" : "не ", (node->parent)->data);
 
     // запись в массив list[*idx]
