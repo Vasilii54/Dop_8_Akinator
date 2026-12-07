@@ -1,6 +1,8 @@
-
 struct tree_node_t* get_tree_from_file(const char* path, int mode) {
+    assert(path);
+
     FILE* input_pre = fopen(path, "r");
+    assert(input_pre);
 
     ssize_t size = get_file_size(path);
 
@@ -46,7 +48,9 @@ struct tree_node_t* get_tree_from_file(const char* path, int mode) {
 int read_tree_pre(const char* buffer, int* pos,
                   struct tree_node_t** node,
                   struct tree_node_t* parent, int side) {
-
+    
+    assert(buffer);
+    
     if (buffer[*pos] != '(') {
         printf("In function read_tree_pre in line %d pos = %d, buffer[*pos] == %c, but not '(' char\n", __LINE__, *pos, buffer[*pos]);           
         return -1;   // ожидаем '('
@@ -98,7 +102,9 @@ int read_tree_pre(const char* buffer, int* pos,
     return 0;
 }
 
-int get_num_of_nodes(char* buffer, ssize_t size) { // рудимент
+int get_num_of_nodes(char* buffer, ssize_t size) { // руд
+    assert(buffer);
+
     int cnt = 0;
     for(int i = 0; i < size+1; ++i) {
         if(buffer[i] == ')') cnt++;
@@ -109,7 +115,9 @@ int get_num_of_nodes(char* buffer, ssize_t size) { // рудимент
 // функции для записи дерева в файл разными нотациями
 
 void write_tree_into_file(const char* path, struct tree_node_t* parent, int mode) {
+    assert(path);
     FILE* to_write_in = fopen(path, "w");
+    assert(to_write_in);
 
     switch(mode) {
         case PREFIX_NOTATION:  write_tree_in_file_pre (parent, to_write_in); break;
@@ -123,6 +131,9 @@ void write_tree_into_file(const char* path, struct tree_node_t* parent, int mode
 }
 
 void write_tree_in_file(struct tree_node_t* parent, FILE* output) {
+    assert(parent);
+    assert(output);
+
     fprintf(output, "(", parent -> data);
     if(parent ->  left) write_tree_in_file(parent ->  left, output);
     fprintf(output, "%s", parent -> data);
@@ -132,6 +143,9 @@ void write_tree_in_file(struct tree_node_t* parent, FILE* output) {
 }
 
 void write_tree_in_file_pre(struct tree_node_t* parent, FILE* output) {
+    assert(parent);
+    assert(output);
+
     fprintf(output, "(%s", parent -> data);
     if(parent ->  left) write_tree_in_file_pre(parent ->  left, output);
     if(parent -> right) write_tree_in_file_pre(parent -> right, output);
@@ -140,6 +154,9 @@ void write_tree_in_file_pre(struct tree_node_t* parent, FILE* output) {
 }
 
 void write_tree_in_file_post(struct tree_node_t* parent, FILE* output) {
+    assert(parent);
+    assert(output);
+
     fprintf(output, "(");
     if(parent ->  left) write_tree_in_file_post(parent ->  left, output);
     if(parent -> right) write_tree_in_file_post(parent -> right, output);
@@ -150,6 +167,7 @@ void write_tree_in_file_post(struct tree_node_t* parent, FILE* output) {
 // функции для работы с деревом
 
 struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE* data, uint8_t side) {
+    assert(data);
     struct tree_node_t* node = (struct tree_node_t*)calloc(1, sizeof(struct tree_node_t));
     assert(node);
 
@@ -169,20 +187,25 @@ struct tree_node_t* init_node(struct tree_node_t* parent, MY_TYPE* data, uint8_t
     return node;
 }
 
-void end(char* ts, FILE* Dump_file, ...) { // va_args ненадёжерн потому что хавает
+void end(char* ts, FILE* Dump_file) { // va_args ненадёжерн потому что хавает
+    assert(ts);
+    assert(Dump_file);
+
     free(ts);
     fclose(Dump_file);
 
-    va_list parents;
-    va_start(parents, Dump_file);
+    // убрал va_args
 
-    struct tree_node_t* parent = NULL;
-    do {
-        va_arg(parents, struct tree_node_t*);
-        free_tree(parent);
-    } while(parent != NULL);
+    // va_list parents;
+    // va_start(parents, Dump_file);
 
-    va_end(parents);
+    // struct tree_node_t* parent = NULL;
+    // do {
+    //     va_arg(parents, struct tree_node_t*);
+    //     free_tree(parent);
+    // } while(parent != NULL);
+
+    // va_end(parents);
     return;
 }
 
@@ -199,11 +222,15 @@ void free_tree(struct tree_node_t* node) {
 }
 
 void print_node(struct tree_node_t* node) {
+    assert(node);
+
     printf("Node: self %p, parent %p, data %d, left %p, right %p\n\n", node, node -> parent, node -> data, node -> left, node -> right);
     return;
 }
 
 ssize_t get_file_size(const char *path) {
+    assert(path);
+    
     struct stat st;
     if(stat(path, &st) == -1) { // возвращает -1 если файл не найден
         printf("file by path: %s didnt found\n", path);

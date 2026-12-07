@@ -29,6 +29,10 @@ void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char
 // Инструкция: для неудаления list.dot после завершения программы используйте g++ main.c с флагом -D GET_DOT_FILE
 
 void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char* head, int mode) { 
+    assert(ts);
+    assert(data);
+    assert(Dump_file);
+
     // главная функция для записи текущего вида графа в html файл
 
     static int counter = 0;
@@ -64,6 +68,9 @@ void add_picture(char* ts, struct tree_node_t* data, FILE* Dump_file, const char
 }
 
 void write_tree(FILE* list, struct tree_node_t* root, int mode) { // рекурсивная функция для записи дерева в файл
+    assert(list);
+    assert(root);
+
     // рекурсивные вызовы
     if(root) {
         write_node(list, root, mode);
@@ -75,6 +82,9 @@ void write_tree(FILE* list, struct tree_node_t* root, int mode) { // рекур�
 
 void write_node_first(FILE* list, struct tree_node_t* data, int mode) { // начальная функция для записи корня и параметров графа
     
+    assert(list);
+    assert(data);
+
     fprintf(list, "// Auto generated code\ndigraph G{\n" // запись параметров графа в файл
     // "size=\"6.7,15\";\n"                              // позволяет задать ширину картинке. Может быть полезно для печати, но урезает качество
     "rankdir=TB;\n"                                      // задаёт ориенацию графа сверху вних, LR - слева направо
@@ -87,6 +97,9 @@ void write_node_first(FILE* list, struct tree_node_t* data, int mode) { // на�
 }
 
 void write_node(FILE* list, struct tree_node_t* data, int mode) { // запись связей между вершинами
+    assert(list);
+    assert(data);
+
     write_sons(list, data, mode);
     // смотри функцию write_list в папке со списком для референсов. TODO: уровни дерева, и проч. и проч.
     switch(mode) {
@@ -104,11 +117,16 @@ void write_node(FILE* list, struct tree_node_t* data, int mode) { // запис�
 }
 
 void write_sons(FILE* list, struct tree_node_t* data, int mode) { // запись вершин - сыновей
+    assert(list);
+    assert(data);
+
     if(data -> left) print_node_in_file(list, data ->left, mode);
     if(data -> right) print_node_in_file(list, data -> right, mode);
 }
 
 void print_node_in_file(FILE* list, struct tree_node_t* data, int mode) { // непосредственная запись вершины в файл
+    assert(list);
+    assert(data);
     // fillcolor = \"#71c76989\", style = \"filled\", 
     switch(mode) {
         case FULL_VIEW:
@@ -142,6 +160,8 @@ void print_node_in_file(FILE* list, struct tree_node_t* data, int mode) { // н�
 
 // НИЖЕ - ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ СОЗДАНИЯ ФАЙЛА ПО ПРАВИЛЬНОМУ ПУТИ, ЗАВИСЯЩЕМУ ОТ ВРЕМЕНИ
 FILE* get_dump_file(char* ts) {
+    assert(ts);
+
     make_folder(ts);
     return create_dump_file(ts);
 }
@@ -157,6 +177,7 @@ char* get_time() {
 }
 
 void make_folder(char* ts) {
+    assert(ts);
     char* first_buff = (char*)calloc(150, 1);
     assert(first_buff != NULL);
     sprintf(first_buff, "mkdir \"C:/Users/erm-v/Documents/Programming_meow"
@@ -166,6 +187,7 @@ void make_folder(char* ts) {
 }
 
 FILE* create_dump_file(char* ts) {
+    assert(ts);
     char* relative_path = (char*)calloc(150, 1);
     assert(relative_path != NULL);
     sprintf(relative_path, "./Dumps/Dump_%s/Dump_%s.html", ts, ts);

@@ -42,7 +42,7 @@ struct tree_node_t {
     struct tree_node_t* parent;
 };
 
-void end(char* ts, FILE* Dump_file, ...);
+void end(char* ts, FILE* Dump_file);
 void print_node(struct tree_node_t* node);
 void free_tree(struct tree_node_t* node);
 

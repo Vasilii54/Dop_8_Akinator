@@ -1,9 +1,14 @@
 
 void game_on_tree(const char* path) {
+    assert(path);
+
     char* ts = get_time();
+    assert(ts);
     FILE* Dump_file = get_dump_file(ts);
+    assert(Dump_file);
 
     struct tree_node_t* data = get_tree_from_file(path, PREFIX_NOTATION);
+    assert(data);
 
     add_picture(ts, data, Dump_file, "Считанные данные акинатора в удобном виде", QUICK_VIEW);
 
@@ -13,16 +18,21 @@ void game_on_tree(const char* path) {
 
     add_picture(ts, data, Dump_file, "Данные акинатора после игры", QUICK_VIEW); 
 
+    assert(data);
     write_tree_into_file(path, data, PREFIX_NOTATION);
 
-    end(ts, Dump_file, data);
+    end(ts, Dump_file);
+    free_tree(data);
     return;
 }
 
 void game(struct tree_node_t* data) {
+    assert(data);
     // приветственные слова
+    printf("Здравствуйте, я Акинатор!\nДавайте поиграем. ");
+    // цикл игры
     do {
-        printf("Здравствуйте, я Акинатор!\nДавайте поиграем. У меня есть три режима:\n"
+        printf("Выберите один из трёх режимов игры:\n"
             "1. Отгадать вашего персонажа\n"
             "2. Дать определение персонажа\n"
             "3. Описать разницу и сходство между персонажами\n"
@@ -49,11 +59,12 @@ void game(struct tree_node_t* data) {
                 break;
         }
 
-        printf("Спасибо за игру! Вы хотели бы сыграть ещё? [да/нет]\n");
+        printf("Спасибо за игру! Вы хотели бы сыграть ещё? [да/нет] [y/n]\n");
     } while(yes_or_no());
 }
 
 void gamemode_three(struct tree_node_t* data) {
+    assert(data);
     printf("Ниже представлен занумерованный список определений, выберите два из них и введите выбранные номера в отдельных строчках.\n");
     char names[NUM_OF_NODES][LEN_DATA] = {};
     int pos = 0;
@@ -111,6 +122,8 @@ void gamemode_three(struct tree_node_t* data) {
 }
 
 int my_strlen(char str[LEN_DATA]) {
+    assert(str);
+
     for(int i = 0; i < LEN_DATA; ++i) {
         if(str[i] == '\0') {
             return i;
@@ -122,6 +135,8 @@ int my_strlen(char str[LEN_DATA]) {
 
 // функция вывода всех определений, затем считывание ввода пользователя, потом вывод пути, то есть определения
 void gamemode_two(struct tree_node_t* data) {
+    assert(data);
+
     printf("Ниже представлен занумерованный список определений, выберите одно из них.\n");
     char names[NUM_OF_NODES][LEN_DATA] = {};
     int pos = 0;
@@ -151,6 +166,8 @@ void gamemode_two(struct tree_node_t* data) {
 }
 
 void fill_names(struct tree_node_t* data, char names[NUM_OF_NODES][LEN_DATA], int* pos) {
+    assert(data);
+
     if(BOTH_KIDS(data)) {
         fill_names(data -> left,  names, pos);
         fill_names(data -> right, names, pos);
@@ -165,6 +182,8 @@ void fill_names(struct tree_node_t* data, char names[NUM_OF_NODES][LEN_DATA], in
 }
 
 void print_path(struct tree_node_t *node, int *idx, char (*list)[LEN_DATA], int mode) {
+    assert(node);
+
     if (!node->parent)
         return;
 
@@ -183,6 +202,8 @@ void print_path(struct tree_node_t *node, int *idx, char (*list)[LEN_DATA], int 
 }
 
 void find_node(struct tree_node_t *data, const char name[], char (*list)[LEN_DATA], int mode) {
+    assert(data);
+
     if (strcmp(data->data, name) == 0) {
         if(mode) printf("%s это ", name);
         int idx = 0;
@@ -208,11 +229,13 @@ int get_num(int floor, int ceil) {
 }
 
 void play(struct tree_node_t* root) {
+    assert(root);
+
     // обработка дерева с одним сыном
     if((root -> left && !(root -> right)) || (root -> right && !(root -> left))) { printf("Неверный случай! Дерево с одним поддеревом\n"); return; }
 
     if(root -> left && root -> right) {
-        printf("Это %s? [да/нет]\n", root -> data);
+        printf("Это %s? [да/нет] [y/n]\n", root -> data);
 
         int answer = yes_or_no();
 
@@ -221,7 +244,7 @@ void play(struct tree_node_t* root) {
         else printf("smth strange\n");
     }
     else if(!root -> left && !root -> right) {
-        printf("Это %s!\nЯ прав? [да/нет]\n", root -> data);
+        printf("Это %s!\nЯ прав? [да/нет] [y/n]\n", root -> data);
 
         int answer = yes_or_no();
 
@@ -291,6 +314,8 @@ int yes_or_no() {
 // Читает одну непустую строку, обрезает пробелы по краям,
 // кладёт в dst (не длиннее dst_size - 1 символов).
 void readline(char* dst, size_t dst_size) {
+    assert(dst);
+    
     for (;;) {
         char buf[256];
         if (!fgets(buf, sizeof buf, stdin)) {
